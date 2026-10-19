@@ -1,0 +1,21 @@
+# Icarus/Verilog simulation output
+*.vcd
+*.fst
+*.vvp
+*.wlf
+transcript
+work/
+obj_dir/
+
+# Quartus generated directories
+db/
+incremental_db/
+output_files/
+
+# Quartus temporary files
+*.qws
+*.bak
+
+# Operating-system files
+.DS_Store
+Thumbs.db
