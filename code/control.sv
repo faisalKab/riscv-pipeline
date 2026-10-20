@@ -75,7 +75,25 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
         regwren_o   = 1'b1;
         wbsel_o     = `WB_ALU;
         case(funct3_i)
-        
+          `F3_ADD: begin
+                      alusel_o = (funct7_i == `F7_SUB) ? `ALU_SUB : `ALU_ADD;
+          end
+          `F3_AND:    alusel_o = `ALU_AND;
+          `F3_OR:     alusel_o = `ALU_OR;
+          `F3_XOR:    alusel_o = `ALU_XOR;
+          `F3_SLEFT:  alusel_o = `ALU_SLL;
+          `F3_SRIGHT: begin
+                      alusel_o = (funct7_i == `F7_SRA) ? `ALU_SRA : `ALU_SRL;
+          end
+          `F3_SLT:    alusel_o = `ALU_SLT;
+          `F3_SLTU:   alusel_o = `ALU_SLTU;
+          default:    alusel_o = `ALU_NOP;
+        endcase
+      end
+
+      `I-TYPE: begin
+        regwren_o   = 1'b1;
+        wbsel_o     = `WB_ALU;
       end
 
       default: begin
