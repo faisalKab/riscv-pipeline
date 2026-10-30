@@ -54,8 +54,7 @@ module tb_control_rtype;
             end
 
             total = total + 1;
-            $display("PASS %-15s insn=%h ALU=%b RegWr=%b WB=%b", label, insn_i,
-                     alusel_o, regwren_o, wbsel_o);
+            $display("PASS %-15s insn=%h ALU=%b RegWr=%b WB=%b", label, insn_i, alusel_o, regwren_o, wbsel_o);
         end
     endtask
 

@@ -71,6 +71,7 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
     case (opcode_i)
       /* LH4??? */
 
+      /*  R Type instructions  */
       `R_TYPE: begin
         regwren_o   = 1'b1;
         wbsel_o     = `WB_ALU;
@@ -91,7 +92,8 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
         endcase
       end
 
-      `I-TYPE: begin
+      /*  I Type instructions  */
+      `I_TYPE: begin
         regwren_o   = 1'b1;
         wbsel_o     = `WB_ALU;
       end
