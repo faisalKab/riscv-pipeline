@@ -48,19 +48,19 @@ parameter logic [31:0] ZERO = 32'd0;
 `define FUNCT3 insn_i[14:12]
 
 // funct3 constants for R-type and I-type instructions
-`define F3_ADD 3'h0
-`define F3_XOR 3'h4
-`define F3_OR  3'h6
-`define F3_AND 3'h7
-`define F3_SLEFT 3'h1
+`define F3_ADD    3'h0
+`define F3_XOR    3'h4
+`define F3_OR     3'h6
+`define F3_AND    3'h7
+`define F3_SLEFT  3'h1
 `define F3_SRIGHT 3'h5
-`define F3_SLT 3'h2
-`define F3_SLTU 3'h3
+`define F3_SLT    3'h2
+`define F3_SLTU   3'h3
 
  // funct3 constants for I-type Load instructions
- `define F3_LB 3'h0
- `define F3_LH 3'h1
- `define F3_LW 3'h2
+ `define F3_LB  3'h0
+ `define F3_LH  3'h1
+ `define F3_LW  3'h2
  `define F3_LBU 3'h4
  `define F3_LHU 3'h5
 
@@ -70,10 +70,10 @@ parameter logic [31:0] ZERO = 32'd0;
  `define F3_SW 3'h2
 
  // funct3 constants for B-type instructions
- `define F3_BEQ 3'h0
- `define F3_BNE 3'h1
- `define F3_BLT 3'h4
- `define F3_BGE 3'h5
+ `define F3_BEQ  3'h0
+ `define F3_BNE  3'h1
+ `define F3_BLT  3'h4
+ `define F3_BGE  3'h5
  `define F3_BLTU 3'h6
  `define F3_BGEU 3'h7
 
