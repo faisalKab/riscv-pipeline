@@ -118,7 +118,6 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
 
       /*  S Type instruction  */
       `S_TYPE: begin
-        wbsel_o  = `WB_ALU;
         alusel_o = `ALU_ADD;
       end
 
