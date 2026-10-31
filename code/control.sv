@@ -69,7 +69,6 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
     alusel_o     = `ALU_NOP;
 
     case (opcode_i)
-      /* LH4??? */
 
       /*  R Type instructions  */
       `R_TYPE: begin
@@ -96,6 +95,19 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
       `I_TYPE: begin
         regwren_o   = 1'b1;
         wbsel_o     = `WB_ALU;
+        case(funct3_i)
+          `F3_ADD:    alusel_o = `ALU_ADD;
+          `F3_AND:    alusel_o = `ALU_AND;
+          `F3_OR:     alusel_o = `ALU_OR;
+          `F3_XOR:    alusel_o = `ALU_XOR;
+          `F3_SLEFT:  alusel_o = `ALU_SLL;
+          `F3_SRIGHT: begin
+                      alusel_o = (funct7_i == `F7_SRA) ? `ALU_SRA : `ALU_SRL;
+          end
+          `F3_SLT:    alusel_o = `ALU_SLT;
+          `F3_SLTU:   alusel_o = `ALU_SLTU;
+          default:    alusel_o = `ALU_NOP;
+        endcase
       end
 
       default: begin
