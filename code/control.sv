@@ -46,9 +46,9 @@ module control #(
     output logic [3:0] alusel_o
 );
 
-assign memren_o = (opcode_i == `I_TYPE_L);
+assign memren_o  = (opcode_i == `I_TYPE_L);
 assign memwren_o = (opcode_i == `S_TYPE);
-assign immsel_o = !(opcode_i == `R_TYPE);
+assign immsel_o  = (opcode_i != `R_TYPE) && (opcode_i != `B_TYPE);
 
 /* Logic hole 4 (LH4): Complete the control path. This is a key logic module
                        that is crucial for correctness. Pay close attention to
@@ -130,6 +130,7 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
       `J_TYPE: begin
         pcsel_o   = 1'b1;
         regwren_o = 1'b1;
+        rs1sel_o  = 1'b1;
         wbsel_o   = `WB_PC4;
         alusel_o  = `ALU_ADD;
       end
@@ -152,6 +153,7 @@ assign is_jump = (opcode_i == `J_TYPE) || (opcode_i == `I_TYPE_JALR);
       /*  U TYPE - AUIPC instruction  */
       `U_TYPE_AUIPC: begin
         regwren_o = 1'b1;
+        rs1sel_o  = 1'b1;
         wbsel_o   = `WB_ALU;
         alusel_o  = `ALU_ADD;
       end 

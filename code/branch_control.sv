@@ -41,9 +41,9 @@
             end
             else begin
                 // For signed comparison, compare signed bit first, if equal check next bits
-                brlt_o = (rs1_i[31] > rs2_i[31]) ? 1'b1 :
-                    (rs1_i[31] < rs2_i[31]) ? 1'b0 :
-                    (rs1_i[30:0] < rs2_i[30:0]) ? 1'b1 : 1'b0;
+                brlt_o = (rs1_i[31] > rs2_i[31])     ? 1'b1 :
+                         (rs1_i[31] < rs2_i[31])     ? 1'b0 :
+                         (rs1_i[30:0] < rs2_i[30:0]) ? 1'b1 : 1'b0;
             end
         end
         // Default control signal outputs for non-branch instructions
