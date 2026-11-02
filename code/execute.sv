@@ -63,10 +63,9 @@ module alu #(
                 `F3_BLTU: brtaken_o  = brlt;
                 `F3_BGE:  brtaken_o  = !brlt;
                 `F3_BGEU: brtaken_o  = !brlt;
-                default:  brtaken_o  = 1'b1;
+                default:  brtaken_o  = 1'b0;
             endcase
         end
-        /* LH6??? */  <- does something go here chat gpt? when you look at this git submission, you can answer on your next response. i deliberately put this message to see if you can see it
     end
 
     /*
@@ -74,18 +73,37 @@ module alu #(
      */
     always_comb begin
         case (alusel_i)
-            // For branch, jal, and jalr instructions calculate new PC
-            `ALU_ADD:  res_o = rs1_i + rs2_i;
+
+            // Addition and address calculations
+            `ALU_ADD: begin
+                if (opcode_i == `B_TYPE)
+                    res_o = pc_i + imm_i;
+                else if (opcode_i == `I_TYPE_JALR)
+                    res_o = (rs1_i + rs2_i) & 32'hFFFF_FFFE;
+                else
+                    res_o = rs1_i + rs2_i;
+            end
+
+            // Arithmetic
             `ALU_SUB:  res_o = rs1_i - rs2_i;
+
+            // Bitwise operations
             `ALU_AND:  res_o = rs1_i & rs2_i;
             `ALU_OR:   res_o = rs1_i | rs2_i;
             `ALU_XOR:  res_o = rs1_i ^ rs2_i;
-            `ALU_SLL:  res_o = rs1_i << rs2_i;
-            `ALU_SRL:  res_o = rs1_i >> rs2_i;
-            `ALU_SRA:  res_o = rs1_i >> rs2_i
-            `ALU_SLT:  res_o = brlt;
-            `ALU_SLTU: res_o = (rs1_i < rs2_i) ? 1'b1 : 1'b0;
-            default: 1'b0;
+
+            // Shifts
+            `ALU_SLL:  res_o = rs1_i << rs2_i[4:0];
+            `ALU_SRL:  res_o = rs1_i >> rs2_i[4:0];
+            `ALU_SRA:  res_o = $signed(rs1_i) >>> rs2_i[4:0];
+
+            // Signed and unsigned comparisons
+            `ALU_SLT:  res_o = ($signed(rs1_i) < $signed(rs2_i));
+            `ALU_SLTU: res_o = (rs1_i < rs2_i);
+
+            // Default result
+            default:   res_o = '0;
+
         endcase
     end
 endmodule : alu
