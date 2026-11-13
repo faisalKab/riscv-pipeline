@@ -29,7 +29,7 @@
      input logic [DWIDTH-1:0] datawb_i,
      input logic regwren_i,
      // outputs
-     output logic [DWIDTH-1:0] rs1 data_o,
+     output logic [DWIDTH-1:0] rs1data_o,
      output logic [DWIDTH-1:0] rs2data_o
  );
     /*
