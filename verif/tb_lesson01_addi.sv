@@ -39,6 +39,14 @@ module tb_lesson01_addi;
         $display("PC       = %h", dut.pc);
         $display("x5       = %h", dut.register_file1.x[5]);
 
+
+
+        if (dut.d_rd !== 5'd5)
+            $fatal(1, "FAIL: Wrong destination register");
+
+        if (dut.wb_data !== 32'd12)
+            $fatal(1, "FAIL: Wrong writeback value");
+
         if (dut.register_file1.x[5] !== 32'd12)
             $fatal(1, "FAIL: x5 should equal 12");
 
