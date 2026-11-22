@@ -103,7 +103,7 @@ module main_memory #(
     assign address = addr_i >> $clog2(AWIDTH/8);
 
     //---------- Memory Data Read ----------//
-    always @(*) begin
+    always_comb begin
         data_o = '0;
         if (rst) begin
             data_o = '0;

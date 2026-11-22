@@ -66,43 +66,23 @@ module memory_controller #(
     assign byte_offset = address[OWIDTH-1:0];
 
     //---------- Data Read ----------//
-//---------- Data Read ----------//
-
-logic [DWIDTH-1:0] shifted_data;
-
-// Shift the selected memory word based on the byte offset
-assign shifted_data = mem_data_i >> (byte_offset * 8);
-
+    logic [DWIDTH-1:0] shifted_data;
     always_comb begin
+        shifted_data = '0;
         rdata_o = '0;
-
-        if (!rst && memren_i) begin
+        if (rst) begin
+            rdata_o = '0;
+        end
+        else if (memren_i) begin
+            shifted_data = (mem_data_i >> (byte_offset * 8));
             case (funct3_i)
-
-                `F3_LB: begin
-                    rdata_o = {{(DWIDTH-8){shifted_data[7]}},
-                            shifted_data[7:0]};
-                end
-
-                `F3_LBU: begin
-                    rdata_o = {{(DWIDTH-8){1'b0}},
-                            shifted_data[7:0]};
-                end
-
-                `F3_LH: begin
-                    rdata_o = {{(DWIDTH-16){shifted_data[15]}},
-                            shifted_data[15:0]};
-                end
-
-                `F3_LHU: begin
-                    rdata_o = {{(DWIDTH-16){1'b0}},
-                            shifted_data[15:0]};
-                end
-
-                default: begin
-                    rdata_o = shifted_data;
-                end
-
+                `F3_LB  : rdata_o =
+                          {{(DWIDTH-8){shifted_data[7]}}, shifted_data[7:0]};
+                `F3_LBU : rdata_o = {{(DWIDTH-8){1'b0}}, shifted_data[7:0]};
+                `F3_LH  : rdata_o =
+                          {{(DWIDTH-16){shifted_data[15]}}, shifted_data[15:0]};
+                `F3_LHU : rdata_o = {{(DWIDTH-16){1'b0}}, shifted_data[15:0]};
+                default : rdata_o = shifted_data;
             endcase
         end
     end
