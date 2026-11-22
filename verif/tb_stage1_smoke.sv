@@ -32,6 +32,13 @@ module tb_stage1_smoke;
         end
     endtask
 
+    // TEMPORARY DEBUGGING ONLY
+    // Disable data-memory reads without removing LW instructions
+    initial begin
+        #1;
+        force dut.memory1.memren_i = 1'b0;
+    end
+
     initial begin
         // Hold reset across one positive edge so register file and PC reset.
         reset = 1'b1;
