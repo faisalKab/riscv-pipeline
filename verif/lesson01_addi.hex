@@ -1,2 +1,72 @@
-00c00293
-0000006f
+// EECS4201 - one instruction at a time - RV32I practice catalog
+// $readmemh supports // comments. The only ACTIVE words are the two below.
+// IMPORTANT: Replace the FIRST active word to try another instruction.
+// Keep the second active word JAL x0,0 as the end loop for straight-line exercises.
+// A branch/JAL with a nonzero offset needs a MULTI-INSTRUCTION program:
+// it may jump past the loop or skip positions. Design a dedicated test for it.
+// WARNING: Some instructions read x5/x6/x10 or RAM and need setup first.
+
+00c00293 // ACTIVE word 0: addi x5,x0,12
+0000006f // ACTIVE word 1: jal x0,0 - loops at PC=BASE+4
+
+// ===== INSTRUCTION CATALOG (ALL LINES BELOW ARE COMMENTED OUT) =====
+// Copy ONE hex word into active word 0 to try it. Verify prerequisites.
+
+// === I-type arithmetic ===
+// 00c00293 // addi x5, x0, 12 | x5 = 12
+// ffd00293 // addi x5, x0, -3 | x5 = 0xFFFFFFFD
+// 0072f293 // andi x5, x5, 7 | x5 = old_x5 & 7 | needs: x5 preloaded
+// 0102e293 // ori x5, x5, 16 | x5 = old_x5 | 16 | needs: x5 preloaded
+// 0072c293 // xori x5, x5, 7 | x5 = old_x5 ^ 7 | needs: x5 preloaded
+// fff02293 // slti x5, x0, -1 | x5 = 0 (signed 0 < -1 is false)
+// fff03293 // sltiu x5, x0, -1 | x5 = 1 (unsigned 0 < 0xFFFFFFFF)
+
+// === I-type arithmetic/shift ===
+// 00229293 // slli x5, x5, 2 | x5 = old_x5 << 2 | needs: x5 preloaded
+// 0022d293 // srli x5, x5, 2 | zero-fill shift right by 2 | needs: x5 preloaded
+// 4022d293 // srai x5, x5, 2 | sign-preserving shift right by 2 | needs: x5 preloaded
+
+// === R-type ===
+// 006283b3 // add x7, x5, x6 | x7 = x5 + x6 | needs: x5,x6 preloaded
+// 406283b3 // sub x7, x5, x6 | x7 = x5 - x6 | needs: x5,x6 preloaded
+// 0062f3b3 // and x7, x5, x6 | x7 = x5 & x6 | needs: x5,x6 preloaded
+// 0062e3b3 // or x7, x5, x6 | x7 = x5 | x6 | needs: x5,x6 preloaded
+// 0062c3b3 // xor x7, x5, x6 | x7 = x5 ^ x6 | needs: x5,x6 preloaded
+// 006293b3 // sll x7, x5, x6 | x7 = x5 << x6[4:0] | needs: x5,x6 preloaded
+// 0062d3b3 // srl x7, x5, x6 | x7 = logical shift | needs: x5,x6 preloaded
+// 4062d3b3 // sra x7, x5, x6 | x7 = arithmetic shift | needs: x5,x6 preloaded
+// 0062a3b3 // slt x7, x5, x6 | x7 = signed(x5) < signed(x6) | needs: x5,x6 preloaded
+// 0062b3b3 // sltu x7, x5, x6 | x7 = unsigned(x5) < unsigned(x6) | needs: x5,x6 preloaded
+
+// === U-type ===
+// 01000537 // lui x10, 0x01000 | x10 = 0x01000000
+// 12345537 // lui x10, 0x12345 | x10 = 0x12345000
+// 00001597 // auipc x11, 0x00001 | x11 = current PC + 0x1000
+
+// === S-type stores ===
+// 10752023 // sw x7, 256(x10) | RAM[x10+256] = x7 word | needs: x10 valid RAM base, x7 preloaded
+// 107500a3 // sb x7, 257(x10) | RAM byte at x10+257 = x7[7:0] | needs: x10 valid RAM base, x7 preloaded
+// 10751123 // sh x7, 258(x10) | RAM halfword at x10+258 = x7[15:0] | needs: x10 valid RAM base, x7 preloaded
+
+// === I-type loads ===
+// 10052403 // lw x8, 256(x10) | x8 = RAM word at x10+256 | needs: RAM initialized, x10 valid base
+// 10150403 // lb x8, 257(x10) | sign extend RAM byte | needs: RAM initialized, x10 valid base
+// 10154403 // lbu x8, 257(x10) | zero extend RAM byte | needs: RAM initialized, x10 valid base
+// 10251403 // lh x8, 258(x10) | sign extend RAM halfword | needs: RAM initialized, x10 valid base
+// 10255403 // lhu x8, 258(x10) | zero extend RAM halfword | needs: RAM initialized, x10 valid base
+
+// === B-type branches ===
+// 00628463 // beq x5, x6, +8 | jump to PC+8 if equal | needs: x5,x6 preloaded; PC-relative
+// 00629463 // bne x5, x6, +8 | jump to PC+8 if not equal | needs: x5,x6 preloaded; PC-relative
+// 0062c463 // blt x5, x6, +8 | jump to PC+8 if signed less | needs: x5,x6 preloaded; PC-relative
+// 0062d463 // bge x5, x6, +8 | jump to PC+8 if signed greater/equal | needs: x5,x6 preloaded; PC-relative
+// 0062e463 // bltu x5, x6, +8 | jump to PC+8 if unsigned less | needs: x5,x6 preloaded; PC-relative
+// 0062f463 // bgeu x5, x6, +8 | jump to PC+8 if unsigned greater/equal | needs: x5,x6 preloaded; PC-relative
+
+// === J-type jumps ===
+// 008000ef // jal x1, +8 | x1 = PC+4; jump to PC+8 | needs: PC-relative; skipping one instruction
+// 0000006f // jal x0, 0 | infinite loop; x0 remains 0 | needs: use as stopping loop
+
+// === I-type JALR ===
+// 000280e7 // jalr x1, 0(x5) | x1 = PC+4; PC = (x5+0)&~1 | needs: x5 must be valid target address
+// 00008067 // jalr x0, 0(x1) | jump to return address in x1 | needs: x1 must be valid target

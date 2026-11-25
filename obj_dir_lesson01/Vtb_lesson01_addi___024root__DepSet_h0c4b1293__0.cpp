@@ -33,19 +33,10 @@ VL_INLINE_OPT VlCoroutine Vtb_lesson01_addi___024root___eval_initial__TOP__Vtimi
                       : ((1U & (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__c_wbsel))
                           ? vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__m_data_o
                           : vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__e_res)));
-    co_await vlSelfRef.__VtrigSched_h6b2d05e4__0.trigger(0U, 
-                                                         nullptr, 
-                                                         "@(negedge tb_lesson01_addi.clk)", 
-                                                         "verif/tb_lesson01_addi.sv", 
-                                                         36);
-    VL_WRITEF_NX("AFTER:\nPC       = %x\nx5       = %x\n",0,
-                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__pc,
-                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__register_file1__DOT__x
-                 [5U]);
     if (VL_UNLIKELY((5U != (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__d_rd)))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:45: Assertion failed in %Ntb_lesson01_addi: FAIL: Wrong destination register\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:36: Assertion failed in %Ntb_lesson01_addi: FAIL: Wrong destination register\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_lesson01_addi.sv", 45, "", false);
+        VL_STOP_MT("verif/tb_lesson01_addi.sv", 36, "", false);
     }
     if (VL_UNLIKELY((0xcU != ((2U & (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__c_wbsel))
                                ? ((1U & (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__c_wbsel))
@@ -54,23 +45,44 @@ VL_INLINE_OPT VlCoroutine Vtb_lesson01_addi___024root___eval_initial__TOP__Vtimi
                                : ((1U & (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__c_wbsel))
                                    ? vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__m_data_o
                                    : vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__e_res))))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:48: Assertion failed in %Ntb_lesson01_addi: FAIL: Wrong writeback value\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:39: Assertion failed in %Ntb_lesson01_addi: FAIL: Wrong writeback value\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_lesson01_addi.sv", 48, "", false);
+        VL_STOP_MT("verif/tb_lesson01_addi.sv", 39, "", false);
     }
+    co_await vlSelfRef.__VtrigSched_h6b2d05e4__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_lesson01_addi.clk)", 
+                                                         "verif/tb_lesson01_addi.sv", 
+                                                         42);
+    VL_WRITEF_NX("\nAFTER:\nPC       = %x\nINSN     = %x\nRD       = %0#\nIMM      = %x\nALU A    = %x\nALU B    = %x\nWRITEBACK= %x\nx5       = %x\n",0,
+                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__pc,
+                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__f_insn,
+                 5,(IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__d_rd),
+                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__igen_imm,
+                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__alu_A,
+                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__alu_B,
+                 32,((2U & (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__c_wbsel))
+                      ? ((1U & (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__c_wbsel))
+                          ? vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__igen_imm
+                          : ((IData)(4U) + vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__pc))
+                      : ((1U & (IData)(vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__c_wbsel))
+                          ? vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__m_data_o
+                          : vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__e_res)),
+                 32,vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__register_file1__DOT__x
+                 [5U]);
     if (VL_UNLIKELY((0xcU != vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__register_file1__DOT__x
                      [5U]))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:51: Assertion failed in %Ntb_lesson01_addi: FAIL: x5 should equal 12\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:55: Assertion failed in %Ntb_lesson01_addi: FAIL: x5 should equal 12\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_lesson01_addi.sv", 51, "", false);
+        VL_STOP_MT("verif/tb_lesson01_addi.sv", 55, "", false);
     }
     if (VL_UNLIKELY((0x1000004U != vlSelfRef.tb_lesson01_addi__DOT__dut__DOT__pc))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:54: Assertion failed in %Ntb_lesson01_addi: FAIL: PC should advance by 4\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_lesson01_addi.sv:58: Assertion failed in %Ntb_lesson01_addi: FAIL: PC should advance by 4\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_lesson01_addi.sv", 54, "", false);
+        VL_STOP_MT("verif/tb_lesson01_addi.sv", 58, "", false);
     }
     VL_WRITEF_NX("PASS: ADDI and PC update\n",0);
-    VL_FINISH_MT("verif/tb_lesson01_addi.sv", 57, "");
+    VL_FINISH_MT("verif/tb_lesson01_addi.sv", 61, "");
 }
 
 #ifdef VL_DEBUG

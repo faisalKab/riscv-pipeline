@@ -32,20 +32,24 @@ module tb_lesson01_addi;
         $display("ALU B    = %h", dut.alu_B);
         $display("WRITEBACK= %h", dut.wb_data);
 
-        // Wait until after the next rising edge
-        @(negedge clk);
-
-        $display("AFTER:");
-        $display("PC       = %h", dut.pc);
-        $display("x5       = %h", dut.register_file1.x[5]);
-
-
-
         if (dut.d_rd !== 5'd5)
-            $fatal(1, "FAIL: Wrong destination register");
+            $fatal(1, "FAIL: Wrong destination register");            
 
         if (dut.wb_data !== 32'd12)
-            $fatal(1, "FAIL: Wrong writeback value");
+            $fatal(1, "FAIL: Wrong writeback value");   
+
+        // Wait until after the next rising edge
+        @(negedge clk);    
+
+        $display("\nAFTER:");
+        $display("PC       = %h", dut.pc);
+        $display("INSN     = %h", dut.f_insn);
+        $display("RD       = %0d", dut.d_rd);
+        $display("IMM      = %h", dut.d_imm);
+        $display("ALU A    = %h", dut.alu_A);
+        $display("ALU B    = %h", dut.alu_B);
+        $display("WRITEBACK= %h", dut.wb_data);
+        $display("x5       = %h", dut.register_file1.x[5]);
 
         if (dut.register_file1.x[5] !== 32'd12)
             $fatal(1, "FAIL: x5 should equal 12");
