@@ -25,6 +25,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_lesson02_registers___024root final : publ
     CData/*0:0*/ __VstlFirstIteration;
     CData/*0:0*/ __Vtrigprevexpr___TOP__tb_lesson02_registers__DOT__clk__0;
     CData/*0:0*/ __VactContinue;
+    IData/*31:0*/ tb_lesson02_registers__DOT__i;
     IData/*31:0*/ tb_lesson02_registers__DOT__dut__DOT__f_pc;
     IData/*31:0*/ tb_lesson02_registers__DOT__dut__DOT__pc;
     IData/*31:0*/ tb_lesson02_registers__DOT__dut__DOT__f_insn;

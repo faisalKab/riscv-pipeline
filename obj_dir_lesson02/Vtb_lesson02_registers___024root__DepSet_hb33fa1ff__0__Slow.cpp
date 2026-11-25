@@ -24,6 +24,7 @@ VL_ATTR_COLD void Vtb_lesson02_registers___024root___eval_static__TOP(Vtb_lesson
     // Body
     vlSelfRef.tb_lesson02_registers__DOT__clk = 0U;
     vlSelfRef.tb_lesson02_registers__DOT__reset = 1U;
+    vlSelfRef.tb_lesson02_registers__DOT__i = 0U;
     vlSelfRef.tb_lesson02_registers__DOT__dut__DOT__fetch1__DOT__pc = 0x1000000U;
 }
 
@@ -166,6 +167,7 @@ VL_ATTR_COLD void Vtb_lesson02_registers___024root___ctor_var_reset(Vtb_lesson02
     // Body
     vlSelf->tb_lesson02_registers__DOT__clk = VL_RAND_RESET_I(1);
     vlSelf->tb_lesson02_registers__DOT__reset = VL_RAND_RESET_I(1);
+    vlSelf->tb_lesson02_registers__DOT__i = VL_RAND_RESET_I(32);
     vlSelf->tb_lesson02_registers__DOT__dut__DOT__f_pc = VL_RAND_RESET_I(32);
     vlSelf->tb_lesson02_registers__DOT__dut__DOT__pc = VL_RAND_RESET_I(32);
     vlSelf->tb_lesson02_registers__DOT__dut__DOT__f_insn = VL_RAND_RESET_I(32);
