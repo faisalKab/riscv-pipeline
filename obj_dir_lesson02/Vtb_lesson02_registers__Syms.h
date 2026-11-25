@@ -29,6 +29,7 @@ class alignas(VL_CACHE_LINE_BYTES)Vtb_lesson02_registers__Syms final : public Ve
     Vtb_lesson02_registers___024root TOP;
 
     // SCOPE NAMES
+    VerilatedScope __Vscope_tb_lesson02_registers;
     VerilatedScope __Vscope_tb_lesson02_registers__dut__memory1__ram;
     VerilatedScope __Vscope_tb_lesson02_registers__dut__memory1__ram__unnamedblk1;
 

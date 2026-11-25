@@ -18,7 +18,7 @@ module tb_lesson02_registers;
         #12;
         reset = 0;
         
-        #1; //this is to load the first instruction, or else all zeros will be displayed
+        #1; //Allow combinational signals to settle after reset is released
         $display("cycle count: ", i);
         $display("PC       = %h", dut.pc);
         $display("INSN     = %h", dut.f_insn);
@@ -36,7 +36,7 @@ module tb_lesson02_registers;
         i = i+1;
 
         @(negedge clk);
-        $display("\ncycle count: ", i);
+        $display("\ncycle count: %0d", i);
         $display("PC       = %h", dut.pc);
         $display("INSN     = %h", dut.f_insn);
         $display("RD       = %0d", dut.d_rd);
@@ -51,7 +51,15 @@ module tb_lesson02_registers;
 
     end
 
-        $finish;
+    if (dut.register_file1.x[5] !== 32'd12)
+        $fatal(1, "FAIL: x5 incorrect");
+    if (dut.register_file1.x[6] !== 32'd20)
+        $fatal(1, "FAIL: x6 incorrect");
+    if (dut.register_file1.x[7] !== 32'd32)
+        $fatal(1, "FAIL: x7 incorrect");
+    $display("\nPASS: All three instructions executed correctly!\n");    
+
+    $finish;
     end
 
 endmodule

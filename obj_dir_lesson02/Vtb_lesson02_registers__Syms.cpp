@@ -27,6 +27,7 @@ Vtb_lesson02_registers__Syms::Vtb_lesson02_registers__Syms(VerilatedContext* con
     // Setup each module's pointer back to symbol table (for public functions)
     TOP.__Vconfigure(true);
     // Setup scopes
+    __Vscope_tb_lesson02_registers.configure(this, name(), "tb_lesson02_registers", "tb_lesson02_registers", "<null>", -9, VerilatedScope::SCOPE_OTHER);
     __Vscope_tb_lesson02_registers__dut__memory1__ram.configure(this, name(), "tb_lesson02_registers.dut.memory1.ram", "ram", "<null>", -9, VerilatedScope::SCOPE_OTHER);
     __Vscope_tb_lesson02_registers__dut__memory1__ram__unnamedblk1.configure(this, name(), "tb_lesson02_registers.dut.memory1.ram.unnamedblk1", "unnamedblk1", "<null>", -9, VerilatedScope::SCOPE_OTHER);
 }
