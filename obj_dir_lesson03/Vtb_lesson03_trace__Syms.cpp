@@ -44,7 +44,7 @@ Vtb_lesson03_trace__Syms::Vtb_lesson03_trace__Syms(VerilatedContext* contextp, c
     , TOP{this, namep}
 {
         // Check resources
-        Verilated::stackCheck(244);
+        Verilated::stackCheck(480);
     // Configure time unit / time precision
     _vm_contextp__->timeunit(-9);
     _vm_contextp__->timeprecision(-12);

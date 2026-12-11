@@ -1,0 +1,55 @@
+MEMORY: Loaded program
+
+CYCLE  EXECUTED-PC  INSTRUCTION  PC-AFTER  PC-CHANGE
+----------------------------------------------------
+ 1     01000000  00300293  01000004  next +4 
+        REGISTER: x5 <- 00000003 (actual 00000003)
+ 2     01000004  00000313  01000008  next +4 
+        REGISTER: x6 <- 00000000 (actual 00000000)
+ 3     01000008  00530333  0100000c  next +4 
+        REGISTER: x6 <- 00000003 (actual 00000003)
+ 4     0100000c  fff28293  01000010  next +4 
+        REGISTER: x5 <- 00000002 (actual 00000002)
+ 5     01000010  fe029ce3  01000008  redirect
+ 6     01000008  00530333  0100000c  next +4 
+        REGISTER: x6 <- 00000005 (actual 00000005)
+ 7     0100000c  fff28293  01000010  next +4 
+        REGISTER: x5 <- 00000001 (actual 00000001)
+ 8     01000010  fe029ce3  01000008  redirect
+ 9     01000008  00530333  0100000c  next +4 
+        REGISTER: x6 <- 00000006 (actual 00000006)
+10     0100000c  fff28293  01000010  next +4 
+        REGISTER: x5 <- 00000000 (actual 00000000)
+11     01000010  fe029ce3  01000014  next +4 
+12     01000014  01000537  01000018  next +4 
+        REGISTER: x10 <- 01000000 (actual 01000000)
+13     01000018  10652023  0100001c  next +4 
+        STORE:    MEM[01000100] <- 00000006
+14     0100001c  10052403  01000020  next +4 
+        REGISTER: x8 <- 00000006 (actual 00000006)
+        LOAD:     MEM[01000100] -> 00000006
+15     01000020  00640463  01000028  redirect
+16     01000028  00100493  0100002c  next +4 
+        REGISTER: x9 <- 00000001 (actual 00000001)
+17     0100002c  008000ef  01000034  redirect
+        REGISTER: x1 <- 01000030 (actual 01000030)
+18     01000034  00700593  01000038  next +4 
+        REGISTER: x11 <- 00000007 (actual 00000007)
+19     01000038  0000006f  01000038  redirect
+
+FINAL STATE CHECKS
+PASS x5 counter       = 0       
+PASS x6 sum           = 6       
+PASS x8 loaded        = 6       
+PASS x9 status        = 1       
+PASS x10 base         = 1000000 
+PASS x11 final        = 7       
+PASS x1 return        = 1000030 
+PASS RAM[64]          = 6       
+PASS final PC         = 1000038 
+
+SUCCESS: Lesson 3 trace and final checks passed.
+- verif/tb_lesson03_trace.sv:105: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 205ns; walltime 0.001 s; speed 133.796 us/s
+- Verilator: cpu 0.002 s on 1 threads; alloced 185 MB

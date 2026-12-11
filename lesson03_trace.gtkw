@@ -1,0 +1,36 @@
+[*]
+[*] GTKWave Analyzer v3.3.126 (w)1999-2026 BSI
+[*] Fri Dec 11 12:35:03 2026
+[*]
+[dumpfile] "/home/fkabir/riscv-pipeline/lesson03_trace.vcd"
+[dumpfile_mtime] "Fri Dec 11 12:27:44 2026"
+[dumpfile_size] 29081
+[savefile] "/home/fkabir/riscv-pipeline/lesson03_trace.gtkw"
+[timestart] 0
+[size] 1924 1079
+[pos] -1 -1
+*-13.376220 44760 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[treeopen] tb_lesson03_trace.
+[sst_width] 297
+[signals_width] 238
+[sst_expanded] 1
+[sst_vpaned_height] 324
+@28
+tb_lesson03_trace.dut.clk
+tb_lesson03_trace.dut.reset
+@22
+tb_lesson03_trace.dut.pc[31:0]
+tb_lesson03_trace.dut.f_pc[31:0]
+@28
+tb_lesson03_trace.dut.jump_branch
+@22
+tb_lesson03_trace.dut.f_insn[31:0]
+tb_lesson03_trace.dut.d_rd[4:0]
+tb_lesson03_trace.dut.wb_data[31:0]
+tb_lesson03_trace.dut.e_res[31:0]
+@28
+tb_lesson03_trace.dut.e_brtaken
+@23
+tb_lesson03_trace.watch_actual_next_pc[31:0]
+[pattern_trace] 1
+[pattern_trace] 0

@@ -21,19 +21,33 @@ module tb_lesson03_trace;
     logic [4:0] old_rd;
     logic old_regwrite, old_memread, old_memwrite, old_redirect;
 
+    wire [31:0] watch_actual_next_pc = dut.jump_branch ? dut.f_pc : dut.f_pc + 32'd4;
+
     // The 'monitor' is reusable: it reports what the actual hardware did.
     task automatic print_completed_instruction(input int cycle_number);
-        $display("%2d     %08h  %08h  %08h  %s",
-                 cycle_number, old_pc, old_insn, dut.pc,
-                 old_redirect ? "redirect" : "next +4 ");
+            string effect;
 
-        if (old_regwrite && old_rd != 0)
-            $display("        REGISTER: x%0d <- %08h (actual %08h)",
-                     old_rd, old_wb, dut.register_file1.x[old_rd]);
-        if (old_memwrite)
-            $display("        STORE:    MEM[%08h] <- %08h", old_addr, old_store_data);
-        if (old_memread)
-            $display("        LOAD:     MEM[%08h] -> %08h", old_addr, old_wb);
+            effect = "-";
+
+            if (old_memwrite)
+                effect = $sformatf("STORE [%08h] = %08h",
+                                old_addr, old_store_data);
+
+            else if (old_memread)
+                effect = $sformatf("LOAD x%0d = %08h",
+                                old_rd, old_wb);
+
+            else if (old_insn[6:0] == 7'b1100011)
+                effect = old_redirect ? "BR TAKEN" : "BR NOT TAKEN";
+
+            else if (old_redirect)
+                effect = "JUMP";
+
+            else if (old_regwrite && old_rd != 0)
+                effect = $sformatf("x%0d = %08h", old_rd, old_wb);
+
+            $display("%02d | %08h | %08h | %08h | %s",
+                    cycle_number, old_pc, old_insn, dut.pc, effect);
 
         // Next-PC correctness is checked on each instruction.
         if (dut.pc !== predicted_next_pc)
