@@ -1,10 +1,13 @@
 `timescale 1ns/1ps
+`include "constants.svh"
 
 module if_id_reg (
-    input  logic clk,
-    input  logic rst,
-    input  logic [31:0] pc_i,
-    input  logic [31:0] insn_i,
+    input logic clk,
+    input logic rst,
+
+    input logic [31:0] pc_i,
+    input logic [31:0] insn_i,
+
     input logic en_i,
     input logic flush_i,
 
@@ -15,23 +18,30 @@ module if_id_reg (
 
     always_ff @(posedge clk) begin
 
+        // 1. RESET
         if (rst) begin
-            pc_o <= 32'h01000000;
-            insn_o <= `NOP;
+            pc_o    <= 32'd0;
+            insn_o  <= `NOP;
             valid_o <= 1'b0;
         end
 
+        // 2. FLUSH
         else if (flush_i) begin
-            insn_o <= ;
+            pc_o    <= 32'd0;
+            insn_o  <= `NOP;
+            valid_o <= 1'b0;
         end
 
+        // 3. NORMAL CAPTURE
         else if (en_i) begin
-            pc_o <= 32'h01000000;
-            insn_o <= insn_i;
-            valid_o <= 1'b1;            
-            
+            pc_o    <= pc_i;
+            insn_o  <= insn_i;
+            valid_o <= 1'b1;
         end
-        // Otherwise, hold existing state
+
+        // 4. STALL
+        // No assignments: retain previous values
+
     end
 
 endmodule
