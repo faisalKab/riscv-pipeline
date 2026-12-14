@@ -8,6 +8,10 @@ module tb_if_id_reg;
     logic [31:0] pc_i = 0;
     logic [31:0] insn_i = 0;
 
+    logic en_i = 1'b1;
+    logic flush_i = 1'b0;
+    
+    wire valid_o;
     wire [31:0] pc_o;
     wire [31:0] insn_o;
 
@@ -18,6 +22,9 @@ module tb_if_id_reg;
         .rst(rst),
         .pc_i(pc_i),
         .insn_i(insn_i),
+        .en_i(en_i),
+        .flush_i(flush_i),
+        .valid_o(valid_o),
         .pc_o(pc_o),
         .insn_o(insn_o)
     );
@@ -64,9 +71,62 @@ module tb_if_id_reg;
             $fatal(1, "Second instruction capture failed");
 
         $display("PASS: Second instruction captured");
-        $display("SUCCESS: IF/ID register test passed!");
+
+        // TEST 3: STALL at 35 ns
+        @(negedge clk); // 30 ns
+
+        en_i = 1'b0;
+        pc_i = 32'h01000008;
+        insn_i = 32'h006283b3; // add x7, x5, x6
+
+        @(posedge clk); // 35 ns
+        #1;
+
+        if (pc_o !== 32'h01000004 ||
+            insn_o !== 32'h01400313 ||
+            valid_o !== 1'b1)
+            $fatal(1, "FAIL: Stall did not hold instruction");
+
+        $display("PASS: Stall held previous instruction");
+
+
+        // TEST 4: FLUSH at 45 ns
+        @(negedge clk); // 40 ns
+
+        en_i = 1'b1;
+        flush_i = 1'b1;
+
+        @(posedge clk); // 45 ns
+        #1;
+
+        if (pc_o !== 32'd0 ||
+            insn_o !== 32'h00000013 ||
+            valid_o !== 1'b0)
+            $fatal(1, "FAIL: Flush did not invalidate instruction");
+
+        $display("PASS: Flush discarded instruction");
+
+
+        // TEST 5: RESUME at 55 ns
+        @(negedge clk); // 50 ns
+
+        flush_i = 1'b0;
+        en_i = 1'b1;
+
+        @(posedge clk); // 55 ns
+        #1;
+
+        if (pc_o !== 32'h01000008 ||
+            insn_o !== 32'h006283b3 ||
+            valid_o !== 1'b1)
+            $fatal(1, "FAIL: Resume did not capture instruction");
+
+        $display("PASS: Normal operation resumed");
+
+        $display("\nSUCCESS: All IF/ID tests passed!");
 
         $finish;
+
     end
 
 endmodule

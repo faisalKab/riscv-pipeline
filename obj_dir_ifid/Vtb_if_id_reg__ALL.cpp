@@ -7,6 +7,8 @@
 #include "Vtb_if_id_reg__Trace__0.cpp"
 #include "Vtb_if_id_reg___024root__Slow.cpp"
 #include "Vtb_if_id_reg___024root__DepSet_h74a59607__0__Slow.cpp"
+#include "Vtb_if_id_reg___024unit__Slow.cpp"
+#include "Vtb_if_id_reg___024unit__DepSet_hf7d37c88__0__Slow.cpp"
 #include "Vtb_if_id_reg__Syms.cpp"
 #include "Vtb_if_id_reg__Trace__0__Slow.cpp"
 #include "Vtb_if_id_reg__TraceDecls__0__Slow.cpp"

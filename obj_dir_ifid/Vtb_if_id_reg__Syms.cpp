@@ -4,6 +4,7 @@
 #include "Vtb_if_id_reg__pch.h"
 #include "Vtb_if_id_reg.h"
 #include "Vtb_if_id_reg___024root.h"
+#include "Vtb_if_id_reg___024unit.h"
 
 // FUNCTIONS
 Vtb_if_id_reg__Syms::~Vtb_if_id_reg__Syms()

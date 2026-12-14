@@ -16,6 +16,7 @@
 
 // INCLUDE MODULE CLASSES
 #include "Vtb_if_id_reg___024root.h"
+#include "Vtb_if_id_reg___024unit.h"
 
 // SYMS CLASS (contains all model state)
 class alignas(VL_CACHE_LINE_BYTES)Vtb_if_id_reg__Syms final : public VerilatedSyms {

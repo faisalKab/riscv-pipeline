@@ -14,6 +14,7 @@ void Vtb_if_id_reg___024root___eval_initial(Vtb_if_id_reg___024root* vlSelf) {
     VL_DEBUG_IF(VL_DBG_MSGF("+    Vtb_if_id_reg___024root___eval_initial\n"); );
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Body
+    vlSelfRef.__Vm_traceActivity[1U] = 1U;
     Vtb_if_id_reg___024root___eval_initial__TOP__Vtiming__0(vlSelf);
     Vtb_if_id_reg___024root___eval_initial__TOP__Vtiming__1(vlSelf);
     vlSelfRef.__Vtrigprevexpr___TOP__tb_if_id_reg__DOT__clk__0 
@@ -30,7 +31,7 @@ VL_INLINE_OPT VlCoroutine Vtb_if_id_reg___024root___eval_initial__TOP__Vtiming__
         co_await vlSelfRef.__VdlySched.delay(0x1388ULL, 
                                              nullptr, 
                                              "verif/tb_if_id_reg.sv", 
-                                             14);
+                                             18);
         vlSelfRef.tb_if_id_reg__DOT__clk = (1U & (~ (IData)(vlSelfRef.tb_if_id_reg__DOT__clk)));
     }
 }
@@ -52,6 +53,7 @@ void Vtb_if_id_reg___024root___eval_nba(Vtb_if_id_reg___024root* vlSelf) {
     // Body
     if ((1ULL & vlSelfRef.__VnbaTriggered.word(0U))) {
         Vtb_if_id_reg___024root___nba_sequent__TOP__0(vlSelf);
+        vlSelfRef.__Vm_traceActivity[3U] = 1U;
     }
 }
 
@@ -62,9 +64,15 @@ VL_INLINE_OPT void Vtb_if_id_reg___024root___nba_sequent__TOP__0(Vtb_if_id_reg__
     auto& vlSelfRef = std::ref(*vlSelf).get();
     // Body
     if (vlSelfRef.tb_if_id_reg__DOT__rst) {
+        vlSelfRef.tb_if_id_reg__DOT__valid_o = 0U;
         vlSelfRef.tb_if_id_reg__DOT__pc_o = 0U;
         vlSelfRef.tb_if_id_reg__DOT__insn_o = 0x13U;
-    } else {
+    } else if (vlSelfRef.tb_if_id_reg__DOT__flush_i) {
+        vlSelfRef.tb_if_id_reg__DOT__valid_o = 0U;
+        vlSelfRef.tb_if_id_reg__DOT__pc_o = 0U;
+        vlSelfRef.tb_if_id_reg__DOT__insn_o = 0x13U;
+    } else if (vlSelfRef.tb_if_id_reg__DOT__en_i) {
+        vlSelfRef.tb_if_id_reg__DOT__valid_o = 1U;
         vlSelfRef.tb_if_id_reg__DOT__pc_o = vlSelfRef.tb_if_id_reg__DOT__pc_i;
         vlSelfRef.tb_if_id_reg__DOT__insn_o = vlSelfRef.tb_if_id_reg__DOT__insn_i;
     }

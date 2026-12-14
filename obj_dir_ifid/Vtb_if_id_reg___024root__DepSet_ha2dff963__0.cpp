@@ -25,64 +25,152 @@ VL_INLINE_OPT VlCoroutine Vtb_if_id_reg___024root___eval_initial__TOP__Vtiming__
                                                          nullptr, 
                                                          "@(negedge tb_if_id_reg.clk)", 
                                                          "verif/tb_if_id_reg.sv", 
-                                                         30);
+                                                         37);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     vlSelfRef.tb_if_id_reg__DOT__rst = 0U;
     vlSelfRef.tb_if_id_reg__DOT__pc_i = 0x1000000U;
     vlSelfRef.tb_if_id_reg__DOT__insn_i = 0xc00293U;
     co_await vlSelfRef.__VdlySched.delay(0x3e8ULL, 
                                          nullptr, "verif/tb_if_id_reg.sv", 
-                                         37);
+                                         44);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     if (VL_UNLIKELY((0U != vlSelfRef.tb_if_id_reg__DOT__pc_o))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:39: Assertion failed in %Ntb_if_id_reg: Output changed before clock edge\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:46: Assertion failed in %Ntb_if_id_reg: Output changed before clock edge\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_if_id_reg.sv", 39, "", false);
+        VL_STOP_MT("verif/tb_if_id_reg.sv", 46, "", false);
     }
     co_await vlSelfRef.__VtrigSched_h15b2bbea__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(posedge tb_if_id_reg.clk)", 
                                                          "verif/tb_if_id_reg.sv", 
-                                                         41);
+                                                         48);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     co_await vlSelfRef.__VdlySched.delay(0x3e8ULL, 
                                          nullptr, "verif/tb_if_id_reg.sv", 
-                                         42);
+                                         49);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     if (VL_UNLIKELY(((0x1000000U != vlSelfRef.tb_if_id_reg__DOT__pc_o) 
                      | (0xc00293U != vlSelfRef.tb_if_id_reg__DOT__insn_o)))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:46: Assertion failed in %Ntb_if_id_reg: First instruction capture failed\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:53: Assertion failed in %Ntb_if_id_reg: First instruction capture failed\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_if_id_reg.sv", 46, "", false);
+        VL_STOP_MT("verif/tb_if_id_reg.sv", 53, "", false);
     }
     VL_WRITEF_NX("PASS: First instruction captured\n",0);
     co_await vlSelfRef.__VtrigSched_h15b2bbab__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(negedge tb_if_id_reg.clk)", 
                                                          "verif/tb_if_id_reg.sv", 
-                                                         50);
+                                                         57);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     vlSelfRef.tb_if_id_reg__DOT__pc_i = 0x1000004U;
     vlSelfRef.tb_if_id_reg__DOT__insn_i = 0x1400313U;
     co_await vlSelfRef.__VdlySched.delay(0x3e8ULL, 
                                          nullptr, "verif/tb_if_id_reg.sv", 
-                                         55);
+                                         62);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     if (VL_UNLIKELY((0x1000000U != vlSelfRef.tb_if_id_reg__DOT__pc_o))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:57: Assertion failed in %Ntb_if_id_reg: Register failed to hold old PC\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:64: Assertion failed in %Ntb_if_id_reg: Register failed to hold old PC\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_if_id_reg.sv", 57, "", false);
+        VL_STOP_MT("verif/tb_if_id_reg.sv", 64, "", false);
     }
     co_await vlSelfRef.__VtrigSched_h15b2bbea__0.trigger(0U, 
                                                          nullptr, 
                                                          "@(posedge tb_if_id_reg.clk)", 
                                                          "verif/tb_if_id_reg.sv", 
-                                                         59);
+                                                         66);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     co_await vlSelfRef.__VdlySched.delay(0x3e8ULL, 
                                          nullptr, "verif/tb_if_id_reg.sv", 
-                                         60);
+                                         67);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
     if (VL_UNLIKELY(((0x1000004U != vlSelfRef.tb_if_id_reg__DOT__pc_o) 
                      | (0x1400313U != vlSelfRef.tb_if_id_reg__DOT__insn_o)))) {
-        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:64: Assertion failed in %Ntb_if_id_reg: Second instruction capture failed\n",0,
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:71: Assertion failed in %Ntb_if_id_reg: Second instruction capture failed\n",0,
                      64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
-        VL_STOP_MT("verif/tb_if_id_reg.sv", 64, "", false);
+        VL_STOP_MT("verif/tb_if_id_reg.sv", 71, "", false);
     }
-    VL_WRITEF_NX("PASS: Second instruction captured\nSUCCESS: IF/ID register test passed!\n",0);
-    VL_FINISH_MT("verif/tb_if_id_reg.sv", 69, "");
+    VL_WRITEF_NX("PASS: Second instruction captured\n",0);
+    co_await vlSelfRef.__VtrigSched_h15b2bbab__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_if_id_reg.clk)", 
+                                                         "verif/tb_if_id_reg.sv", 
+                                                         76);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    vlSelfRef.tb_if_id_reg__DOT__en_i = 0U;
+    vlSelfRef.tb_if_id_reg__DOT__pc_i = 0x1000008U;
+    vlSelfRef.tb_if_id_reg__DOT__insn_i = 0x6283b3U;
+    co_await vlSelfRef.__VtrigSched_h15b2bbea__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(posedge tb_if_id_reg.clk)", 
+                                                         "verif/tb_if_id_reg.sv", 
+                                                         82);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    co_await vlSelfRef.__VdlySched.delay(0x3e8ULL, 
+                                         nullptr, "verif/tb_if_id_reg.sv", 
+                                         83);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    if (VL_UNLIKELY((1U & (((0x1000004U != vlSelfRef.tb_if_id_reg__DOT__pc_o) 
+                            | (0x1400313U != vlSelfRef.tb_if_id_reg__DOT__insn_o)) 
+                           | (~ (IData)(vlSelfRef.tb_if_id_reg__DOT__valid_o)))))) {
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:88: Assertion failed in %Ntb_if_id_reg: FAIL: Stall did not hold instruction\n",0,
+                     64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
+        VL_STOP_MT("verif/tb_if_id_reg.sv", 88, "", false);
+    }
+    VL_WRITEF_NX("PASS: Stall held previous instruction\n",0);
+    co_await vlSelfRef.__VtrigSched_h15b2bbab__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_if_id_reg.clk)", 
+                                                         "verif/tb_if_id_reg.sv", 
+                                                         94);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    vlSelfRef.tb_if_id_reg__DOT__en_i = 1U;
+    vlSelfRef.tb_if_id_reg__DOT__flush_i = 1U;
+    co_await vlSelfRef.__VtrigSched_h15b2bbea__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(posedge tb_if_id_reg.clk)", 
+                                                         "verif/tb_if_id_reg.sv", 
+                                                         99);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    co_await vlSelfRef.__VdlySched.delay(0x3e8ULL, 
+                                         nullptr, "verif/tb_if_id_reg.sv", 
+                                         100);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    if (VL_UNLIKELY((((0U != vlSelfRef.tb_if_id_reg__DOT__pc_o) 
+                      | (0x13U != vlSelfRef.tb_if_id_reg__DOT__insn_o)) 
+                     | (IData)(vlSelfRef.tb_if_id_reg__DOT__valid_o)))) {
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:105: Assertion failed in %Ntb_if_id_reg: FAIL: Flush did not invalidate instruction\n",0,
+                     64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
+        VL_STOP_MT("verif/tb_if_id_reg.sv", 105, "", false);
+    }
+    VL_WRITEF_NX("PASS: Flush discarded instruction\n",0);
+    co_await vlSelfRef.__VtrigSched_h15b2bbab__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(negedge tb_if_id_reg.clk)", 
+                                                         "verif/tb_if_id_reg.sv", 
+                                                         111);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    vlSelfRef.tb_if_id_reg__DOT__flush_i = 0U;
+    vlSelfRef.tb_if_id_reg__DOT__en_i = 1U;
+    co_await vlSelfRef.__VtrigSched_h15b2bbea__0.trigger(0U, 
+                                                         nullptr, 
+                                                         "@(posedge tb_if_id_reg.clk)", 
+                                                         "verif/tb_if_id_reg.sv", 
+                                                         116);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    co_await vlSelfRef.__VdlySched.delay(0x3e8ULL, 
+                                         nullptr, "verif/tb_if_id_reg.sv", 
+                                         117);
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
+    if (VL_UNLIKELY((1U & (((0x1000008U != vlSelfRef.tb_if_id_reg__DOT__pc_o) 
+                            | (0x6283b3U != vlSelfRef.tb_if_id_reg__DOT__insn_o)) 
+                           | (~ (IData)(vlSelfRef.tb_if_id_reg__DOT__valid_o)))))) {
+        VL_WRITEF_NX("[%0t] %%Fatal: tb_if_id_reg.sv:122: Assertion failed in %Ntb_if_id_reg: FAIL: Resume did not capture instruction\n",0,
+                     64,VL_TIME_UNITED_Q(1000),-9,vlSymsp->name());
+        VL_STOP_MT("verif/tb_if_id_reg.sv", 122, "", false);
+    }
+    VL_WRITEF_NX("PASS: Normal operation resumed\n\nSUCCESS: All IF/ID tests passed!\n",0);
+    VL_FINISH_MT("verif/tb_if_id_reg.sv", 128, "");
+    vlSelfRef.__Vm_traceActivity[2U] = 1U;
 }
 
 #ifdef VL_DEBUG

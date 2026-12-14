@@ -32,6 +32,8 @@ VM_CLASSES_FAST += \
 VM_CLASSES_SLOW += \
 	Vtb_if_id_reg___024root__Slow \
 	Vtb_if_id_reg___024root__DepSet_h74a59607__0__Slow \
+	Vtb_if_id_reg___024unit__Slow \
+	Vtb_if_id_reg___024unit__DepSet_hf7d37c88__0__Slow \
 
 # Generated support classes, fast-path, compile with highest optimization
 VM_SUPPORT_FAST += \

@@ -17,6 +17,9 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_if_id_reg___024root final : public Verila
     // DESIGN SPECIFIC STATE
     CData/*0:0*/ tb_if_id_reg__DOT__clk;
     CData/*0:0*/ tb_if_id_reg__DOT__rst;
+    CData/*0:0*/ tb_if_id_reg__DOT__en_i;
+    CData/*0:0*/ tb_if_id_reg__DOT__flush_i;
+    CData/*0:0*/ tb_if_id_reg__DOT__valid_o;
     CData/*0:0*/ __Vtrigprevexpr___TOP__tb_if_id_reg__DOT__clk__0;
     CData/*0:0*/ __VactContinue;
     IData/*31:0*/ tb_if_id_reg__DOT__pc_i;
@@ -24,6 +27,7 @@ class alignas(VL_CACHE_LINE_BYTES) Vtb_if_id_reg___024root final : public Verila
     IData/*31:0*/ tb_if_id_reg__DOT__pc_o;
     IData/*31:0*/ tb_if_id_reg__DOT__insn_o;
     IData/*31:0*/ __VactIterCount;
+    VlUnpacked<CData/*0:0*/, 4> __Vm_traceActivity;
     VlDelayScheduler __VdlySched;
     VlTriggerScheduler __VtrigSched_h15b2bbab__0;
     VlTriggerScheduler __VtrigSched_h15b2bbea__0;
