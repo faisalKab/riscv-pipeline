@@ -1,0 +1,7 @@
+MEMORY: Loaded program
+PASS: mode=2 test=biased
+METRICS,mode=2,test=biased,cycles=283,retired=263,cpi=1.076046,branches=128,branch_misses=8,stalls=0,redirects=9
+- verif/tb_fasttrack_pipeline.sv:124: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.032 2025-01-01
+- Verilator: $finish at 3us; walltime 0.002 s; speed 1.247 ms/s
+- Verilator: cpu 0.002 s on 1 threads; alloced 185 MB
