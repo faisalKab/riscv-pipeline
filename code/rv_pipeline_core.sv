@@ -117,7 +117,7 @@ module rv_pipeline_core #(
             ifid_pred_next <= '0;
             ifid_history <= '0;
         end else if (!load_use_stall) begin
-            ifid_pred_next <= predicted_next_pc;  //Fetch moves on to the next instruction, while Decode receives the previous instruction.
+            ifid_pred_next <= predicted_next_pc;  //Fetch moves on to the next instruction, while Decode receives the previous instruction. // Save the predicted next PC alongside the instruction so we can verify this prediction later in EX.
             ifid_history <= fetch_history;
         end
     end
@@ -187,7 +187,7 @@ module rv_pipeline_core #(
             idex.valid <= ifid_valid;
             idex.pc <= ifid_pc;
             idex.insn <= ifid_insn;
-            idex.pred_next <= ifid_pred_next;
+            idex.pred_next <= ifid_pred_next;  //For our branch prediction, the most important line
             idex.history <= ifid_history;
             idex.rs1val <= d_rs1val;
             idex.rs2val <= d_rs2val;
