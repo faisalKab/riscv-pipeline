@@ -42,7 +42,8 @@ module rv_pipeline_core #(
         .next_pc_i(redirect ? actual_next_pc : predicted_next_pc),
         .pc_en_i(!load_use_stall || redirect),
         .jump_branch_i(1'b1),
-        .pc_o(fetch_pc), .insn_o()
+        .pc_o(fetch_pc), 
+        .insn_o()
     );
 
     logic [31:0] btb_next_pc, btb_target;
@@ -54,13 +55,15 @@ module rv_pipeline_core #(
         if (PREDICTOR_MODE != 0) begin : with_btb
             bp_2bit_btb btb (
                 .clk(clk), .rst(reset),
-                .lookup_pc(fetch_pc), .predict_taken(btb_taken),
-                .predict_next_pc(btb_next_pc), .predict_target(btb_target),
-                .lookup_hit(btb_hit),
+                .lookup_pc(fetch_pc),
                 .update_valid(branch_update),
                 .update_pc(branch_update_pc),
                 .update_taken(branch_update_taken),
-                .update_target(branch_update_target)
+                .update_target(branch_update_target),
+                .predict_taken(btb_taken),
+                .predict_next_pc(btb_next_pc), 
+                .predict_target(btb_target),
+                .lookup_hit(btb_hit)
             );
         end else begin : no_btb
             assign btb_next_pc = fetch_pc + 32'd4;
@@ -72,10 +75,13 @@ module rv_pipeline_core #(
         if (PREDICTOR_MODE == 2) begin : with_perceptron
             bp_perceptron perceptron (
                 .clk(clk), .rst(reset),
-                .lookup_pc(fetch_pc), .predict_taken(perc_taken),
-                .lookup_hit(perc_hit), .predict_score(perc_score),
+                .lookup_pc(fetch_pc), 
+                .predict_taken(perc_taken),
+                .lookup_hit(perc_hit), 
+                .predict_score(perc_score),
                 .predict_history(fetch_history),
-                .update_valid(branch_update), .update_pc(branch_update_pc),
+                .update_valid(branch_update), 
+                .update_pc(branch_update_pc),
                 .update_history(branch_update_history),
                 .update_taken(branch_update_taken)
             );
@@ -111,7 +117,7 @@ module rv_pipeline_core #(
             ifid_pred_next <= '0;
             ifid_history <= '0;
         end else if (!load_use_stall) begin
-            ifid_pred_next <= predicted_next_pc;
+            ifid_pred_next <= predicted_next_pc;  //Fetch moves on to the next instruction, while Decode receives the previous instruction.
             ifid_history <= fetch_history;
         end
     end
