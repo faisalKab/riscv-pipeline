@@ -25,7 +25,7 @@ module rv_pipeline_core #(
 
     // ----- IF: fetch PC, instruction memory, predictor -----
     logic [31:0] fetch_pc, fetched_insn;
-    logic [31:0] predicted_next_pc;
+    logic [31:0] predicted_next_pc;    // important !! its a core variable, not Fetch (naming reasons)
     logic [7:0] fetch_history;
     logic branch_update;
     logic [31:0] branch_update_pc, branch_update_target;
@@ -38,8 +38,9 @@ module rv_pipeline_core #(
     // The existing fetch module either accepts a supplied target or adds 4.
     // Here jump_branch_i is tied high: the core supplies a COMPLETE next PC.
     fetch fetch1 (
-        .clk(clk), .rst(reset),
-        .next_pc_i(redirect ? actual_next_pc : predicted_next_pc),
+        .clk(clk), 
+        .rst(reset),
+        .next_pc_i(redirect ? actual_next_pc : predicted_next_pc),  //WHERE WE USE REDIRECT !! really cool way  @@@@
         .pc_en_i(!load_use_stall || redirect),
         .jump_branch_i(1'b1),
         .pc_o(fetch_pc), 
@@ -54,12 +55,13 @@ module rv_pipeline_core #(
     generate
         if (PREDICTOR_MODE != 0) begin : with_btb
             bp_2bit_btb btb (
-                .clk(clk), .rst(reset),
+                .clk(clk), 
+                .rst(reset),
                 .lookup_pc(fetch_pc),
-                .update_valid(branch_update),
-                .update_pc(branch_update_pc),
-                .update_taken(branch_update_taken),
-                .update_target(branch_update_target),
+                .update_valid(branch_update),   //from EX -  branch_update = idex.valid && idex.opcode == `B_TYPE; - Enable predictor training.
+                .update_pc(branch_update_pc),   //from EX - branch_update_pc = idex.pc; - Which branch just executed?
+                .update_taken(branch_update_taken),   //from EX - branch_update_taken = ex_branch_taken; - Was it actually taken?
+                .update_target(branch_update_target),  //from EX - branch_update_target = ex_result; - What is its calculated destination?
                 .predict_taken(btb_taken),
                 .predict_next_pc(btb_next_pc), 
                 .predict_target(btb_target),
@@ -94,12 +96,13 @@ module rv_pipeline_core #(
     endgenerate
 
     always_comb begin
-        predicted_next_pc = fetch_pc + 32'd4;
+        predicted_next_pc = fetch_pc + 32'd4;    // my source for predicting WITHOUT Branch Predictor
         if (PREDICTOR_MODE == 1 && btb_hit && btb_taken)
             predicted_next_pc = btb_next_pc;
         if (PREDICTOR_MODE == 2 && btb_hit && perc_hit && perc_taken)
             predicted_next_pc = btb_target;
     end
+
     // ----- IF/ID: old instruction held while fetch advances -----
     logic [31:0] ifid_pc, ifid_insn;
     logic ifid_valid;
@@ -107,10 +110,15 @@ module rv_pipeline_core #(
     logic [7:0] ifid_history;
 
     if_id_reg ifid1 (
-        .clk(clk), .rst(reset),
-        .pc_i(fetch_pc), .insn_i(fetched_insn),
-        .en_i(!load_use_stall), .flush_i(redirect),
-        .valid_o(ifid_valid), .pc_o(ifid_pc), .insn_o(ifid_insn)
+        .clk(clk), 
+        .rst(reset),
+        .pc_i(fetch_pc), 
+        .insn_i(fetched_insn),
+        .en_i(!load_use_stall), 
+        .flush_i(redirect),     //REDIRECT AGAIN !! cool way to flush @@@@@
+        .valid_o(ifid_valid), 
+        .pc_o(ifid_pc), 
+        .insn_o(ifid_insn)
     );
     always_ff @(posedge clk) begin
         if (reset || redirect) begin
@@ -137,34 +145,54 @@ module rv_pipeline_core #(
     logic [4:0] wb_rd;
 
     decode decode1 (
-        .clk(clk), .rst(reset), .insn_i(ifid_insn), .pc_i(ifid_pc),
-        .pc_o(), .insn_o(), .opcode_o(d_opcode),
-        .rd_o(d_rd), .rs1_o(d_rs1), .rs2_o(d_rs2),
-        .funct7_o(d_funct7), .funct3_o(d_funct3),
+        .clk(clk), 
+        .rst(reset), 
+        .insn_i(ifid_insn), 
+        .pc_i(ifid_pc),
+        .pc_o(), 
+        .insn_o(), 
+        .opcode_o(d_opcode),
+        .rd_o(d_rd), 
+        .rs1_o(d_rs1), 
+        .rs2_o(d_rs2),
+        .funct7_o(d_funct7), 
+        .funct3_o(d_funct3),
         .shamt_o(), .imm_o()
     );
-    igen igen1 (.opcode_i(d_opcode), .insn_i(ifid_insn), .imm_o(d_imm));
+    igen igen1 (
+        .opcode_i(d_opcode), 
+        .insn_i(ifid_insn), 
+        .imm_o(d_imm)
+    );
     control control1 (
-        .insn_i(ifid_insn), .opcode_i(d_opcode),
-        .funct7_i(d_funct7), .funct3_i(d_funct3),
-        .pcsel_o(c_pcsel), .immsel_o(c_immsel),
-        .regwren_o(c_regwren), .rs1sel_o(c_rs1sel),
-        .rs2sel_o(c_rs2sel), .memren_o(c_memren),
-        .memwren_o(c_memwren), .wbsel_o(c_wbsel),
+        .insn_i(ifid_insn), 
+        .opcode_i(d_opcode),
+        .funct7_i(d_funct7), 
+        .funct3_i(d_funct3),
+        .pcsel_o(c_pcsel), 
+        .immsel_o(c_immsel),
+        .regwren_o(c_regwren), 
+        .rs1sel_o(c_rs1sel),
+        .rs2sel_o(c_rs2sel), 
+        .memren_o(c_memren),
+        .memwren_o(c_memwren), 
+        .wbsel_o(c_wbsel),
         .alusel_o(c_alusel)
     );
     register_file register_file1 (
-        .clk(clk), .rst(reset),
-        .rs1_i(d_rs1), .rs2_i(d_rs2),
-        .rd_i(wb_rd), .datawb_i(wb_data),
+        .clk(clk), 
+        .rst(reset),
+        .rs1_i(d_rs1), 
+        .rs2_i(d_rs2),
+        .rd_i(wb_rd), 
+        .datawb_i(wb_data),
         .regwren_i(wb_regwrite),
-        .rs1data_o(rf_rs1), .rs2data_o(rf_rs2)
+        .rs1data_o(rf_rs1), 
+        .rs2data_o(rf_rs2)
     );
     // Writeback-to-Decode bypass avoids same-edge read/write ambiguity.
-    assign d_rs1val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs1)
-                    ? wb_data : rf_rs1;
-    assign d_rs2val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs2)
-                    ? wb_data : rf_rs2;
+    assign d_rs1val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs1) ? wb_data : rf_rs1;
+    assign d_rs2val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs2) ? wb_data : rf_rs2;
 
     // ----- ID/EX: operands and ALL relevant per-instruction control -----
     typedef struct packed {
@@ -181,31 +209,31 @@ module rv_pipeline_core #(
     idex_t idex;
 
     always_ff @(posedge clk) begin
-        if (reset || redirect || load_use_stall) begin
-            idex <= '0; // bubble; older EX/MEM and MEM/WB keep advancing
+        if (reset || redirect || load_use_stall) begin    // REDIRECT AGAIN !! cool way to flush  @@@@
+            idex <= '0; // bubble; older EX/MEM and MEM/WB keep advancing  -- This clears the entire ID/EX structure, including its valid bit.
         end else begin
-            idex.valid <= ifid_valid;
-            idex.pc <= ifid_pc;
-            idex.insn <= ifid_insn;
-            idex.pred_next <= ifid_pred_next;  //For our branch prediction, the most important line
-            idex.history <= ifid_history;
-            idex.rs1val <= d_rs1val;
-            idex.rs2val <= d_rs2val;
-            idex.imm <= d_imm;
-            idex.opcode <= d_opcode;
-            idex.funct7 <= d_funct7;
-            idex.funct3 <= d_funct3;
-            idex.rd <= d_rd;
-            idex.rs1 <= d_rs1;
-            idex.rs2 <= d_rs2;
-            idex.alusel <= c_alusel;
-            idex.wbsel <= c_wbsel;
-            idex.pcsel <= c_pcsel;
-            idex.immsel <= c_immsel;
-            idex.rs1sel <= c_rs1sel;
-            idex.regwrite <= c_regwren;
-            idex.memread <= c_memren;
-            idex.memwrite <= c_memwren;
+            idex.valid     <= ifid_valid;   //valid is key! its generated from IF/ID (if reset, flush, or stall)
+            idex.pc        <= ifid_pc;
+            idex.insn      <= ifid_insn;
+            idex.pred_next <= ifid_pred_next;  //For our branch prediction, this signal is what carries over from IF/ID to ID/EX
+            idex.history   <= ifid_history;
+            idex.rs1val    <= d_rs1val;
+            idex.rs2val    <= d_rs2val;
+            idex.imm       <= d_imm;
+            idex.opcode    <= d_opcode;
+            idex.funct7    <= d_funct7;
+            idex.funct3    <= d_funct3;
+            idex.rd        <= d_rd;
+            idex.rs1       <= d_rs1;
+            idex.rs2       <= d_rs2;
+            idex.alusel    <= c_alusel;
+            idex.wbsel     <= c_wbsel;
+            idex.pcsel     <= c_pcsel;
+            idex.immsel    <= c_immsel;
+            idex.rs1sel    <= c_rs1sel;
+            idex.regwrite  <= c_regwren;
+            idex.memread   <= c_memren;
+            idex.memwrite  <= c_memwren;
         end
     end
 
@@ -263,25 +291,42 @@ module rv_pipeline_core #(
     assign alu_a = idex.rs1sel ? idex.pc : fwd_rs1;
     assign alu_b = idex.immsel ? idex.imm : fwd_rs2;
     alu execute1 (
-        .pc_i(idex.pc), .rs1_i(alu_a), .rs2_i(alu_b),
-        .funct3_i(idex.funct3), .funct7_i(idex.funct7),
-        .opcode_i(idex.opcode), .imm_i(idex.imm),
+        .pc_i(idex.pc), 
+        .rs1_i(alu_a), 
+        .rs2_i(alu_b),
+        .funct3_i(idex.funct3), 
+        .funct7_i(idex.funct7),
+        .opcode_i(idex.opcode), 
+        .imm_i(idex.imm),
         .alusel_i(idex.alusel),
-        .res_o(ex_result), .brtaken_o(ex_branch_taken)
+        .res_o(ex_result), 
+        .brtaken_o(ex_branch_taken)
     );
 
     assign branch_update = idex.valid && idex.opcode == `B_TYPE;
-    assign branch_update_pc = idex.pc;
+    assign branch_update_pc = idex.pc;  //this value is in execute anyways and does not change, so we take this into our BP table. 
     assign branch_update_target = ex_result;
     assign branch_update_taken = ex_branch_taken;
     assign branch_update_history = idex.history;
-    assign actual_next_pc = ((idex.opcode == `B_TYPE && ex_branch_taken)
-                           || idex.pcsel) ? ex_result : idex.pc + 32'd4;
+    assign actual_next_pc = ((idex.opcode == `B_TYPE && ex_branch_taken) || idex.pcsel) ? ex_result : idex.pc + 32'd4;  // this is where we select the actual next pc by seeing branch taken bit and if its a branch type.
+    // idex.pcsel handles unconditional jumps.
     // For ordinary instructions, actual_next_pc is irrelevant.
-    // Compare predicted and actual next PC only for branch/jump instructions.
-    assign redirect = idex.valid &&
-          ((idex.opcode == `B_TYPE) || idex.pcsel) &&
-          (actual_next_pc != idex.pred_next);
+    // Compare predicted and actual next PC only for branch/jump instructions !!!
+
+
+    // REDIRECT LOGIC!!!
+    // Compare the original prediction carried from IF
+    // with the actual next PC calculated in EX.
+    // Redirect only if a valid branch/jump was mispredicted.
+    assign redirect = idex.valid && ((idex.opcode == `B_TYPE) || idex.pcsel) && (actual_next_pc != idex.pred_next);  // very related to actual_next_pc (the 1 bit version) - thats why the first condition is redundant to actual_next_pc
+    // Redirect corrects the Fetch PC and flushes
+    //     younger instructions after a misprediction. 
+    //     Older instructions continue through MEM and WB.
+    // Used in 3 places: 
+    // 1. Fetch - next-PC MUX	Select the correct address 
+    // 2. IF/ID registee - Flush the younger instruction   
+    // 3. ID/EX register - Prevent the wrong-path instruction from entering EX
+
 
     always_ff @(posedge clk) begin
         if (reset) exmem <= '0;
@@ -304,14 +349,17 @@ module rv_pipeline_core #(
     // ----- MEM: common memory model from Stage 1 -----
     logic [31:0] mem_load_data;
     memory memory1 (
-        .clk(clk), .rst(reset),
-        .pc_i(fetch_pc), .addr_i(exmem.alu_result),
+        .clk(clk), 
+        .rst(reset),
+        .pc_i(fetch_pc), 
+        .addr_i(exmem.alu_result),
         .data_i(exmem.store_data),
         .funct3_i(exmem.funct3),
         .memren_i(exmem.valid && exmem.memread),
         .memwren_i(exmem.valid && exmem.memwrite),
         .insnen_i(1'b1),
-        .insn_o(fetched_insn), .data_o(mem_load_data)
+        .insn_o(fetched_insn), 
+        .data_o(mem_load_data)
     );
 
     always_ff @(posedge clk) begin
@@ -331,9 +379,12 @@ module rv_pipeline_core #(
 
     // ----- WB: write architectural result -----
     writeback writeback1 (
-        .pc_i(memwb.pc), .alu_res_i(memwb.alu_result),
-        .memory_data_i(memwb.load_data), .wbsel_i(memwb.wbsel),
-        .imm_i(memwb.imm), .writeback_data_o(wb_data)
+        .pc_i(memwb.pc), 
+        .alu_res_i(memwb.alu_result),
+        .memory_data_i(memwb.load_data), 
+        .wbsel_i(memwb.wbsel),
+        .imm_i(memwb.imm), 
+        .writeback_data_o(wb_data)
     );
     assign wb_rd = memwb.rd;
     assign wb_regwrite = memwb.valid && memwb.regwrite;
