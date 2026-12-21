@@ -37,6 +37,7 @@ module fetch #(
                 pc <= next_pc_i + 32'd4;
             end
         end
+        // else --- stall because pc_en_i is 0
     end
 
 endmodule : fetch

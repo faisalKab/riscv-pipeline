@@ -39,7 +39,7 @@ module if_id_reg (
             valid_o <= 1'b1;     // this allows the pipeline to ignore the instructions that are valid=0 since its propogateing through (bubble)
         end
 
-        // 4. STALL
+        // 4. STALL  -- this happens when en_i is 0
         // No assignments: retain previous values
 
     end

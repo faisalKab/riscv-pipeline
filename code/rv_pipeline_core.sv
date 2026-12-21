@@ -41,7 +41,7 @@ module rv_pipeline_core #(
         .clk(clk), 
         .rst(reset),
         .next_pc_i(redirect ? actual_next_pc : predicted_next_pc),  //WHERE WE USE REDIRECT !! really cool way  @@@@ predicted_next_pc is from BP, always gonna take it unless redirect is true from EX, then we take actual_next_pc from EX
-        .pc_en_i(!load_use_stall || redirect),
+        .pc_en_i(!load_use_stall || redirect),  //if stall detected, fetch is also stalled.
         .jump_branch_i(1'b1),
         .pc_o(fetch_pc), 
         .insn_o()
@@ -114,7 +114,7 @@ module rv_pipeline_core #(
         .rst(reset),
         .pc_i(fetch_pc), 
         .insn_i(fetched_insn),
-        .en_i(!load_use_stall), 
+        .en_i(!load_use_stall),  //if stall detected, decode is also stalled
         .flush_i(redirect),     //REDIRECT AGAIN !! cool way to flush @@@@@
         .valid_o(ifid_valid), 
         .pc_o(ifid_pc), 
@@ -124,7 +124,7 @@ module rv_pipeline_core #(
         if (reset || redirect) begin
             ifid_pred_next <= '0;
             ifid_history <= '0;
-        end else if (!load_use_stall) begin
+        end else if (!load_use_stall) begin        //if not stall, the values stay the same for the next cycle?
             ifid_pred_next <= predicted_next_pc;  //Fetch moves on to the next instruction, while Decode receives the previous instruction. // Save the predicted next PC alongside the instruction so we can verify this prediction later in EX.
             ifid_history <= fetch_history;
         end
@@ -191,8 +191,9 @@ module rv_pipeline_core #(
         .rs2data_o(rf_rs2)
     );
     // Writeback-to-Decode bypass avoids same-edge read/write ambiguity.
-    assign d_rs1val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs1) ? wb_data : rf_rs1;
-    assign d_rs2val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs2) ? wb_data : rf_rs2;
+    // WB-to-ID bypass: if an instruction writes a register during the same cycle that Decode reads it, forward wb_data directly instead of capturing the old value from the register file.
+    assign d_rs1val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs1) ? wb_data : rf_rs1;  //wb_regwrite = memwb.valid && memwb.regwrite; -- if not true, take the default value without the bypass
+    assign d_rs2val = (wb_regwrite && wb_rd != 0 && wb_rd == d_rs2) ? wb_data : rf_rs2;  //so we either get it from writeback stage or register file
 
     // ----- ID/EX: operands and ALL relevant per-instruction control -----
     typedef struct packed {
@@ -217,7 +218,7 @@ module rv_pipeline_core #(
             idex.insn      <= ifid_insn;
             idex.pred_next <= ifid_pred_next;  //For our branch prediction, this signal is what carries over from IF/ID to ID/EX
             idex.history   <= ifid_history;
-            idex.rs1val    <= d_rs1val;
+            idex.rs1val    <= d_rs1val;  //Without our bypass mechanism, suppose we simply connected: d_rs1val = rf_rs1;
             idex.rs2val    <= d_rs2val;
             idex.imm       <= d_imm;
             idex.opcode    <= d_opcode;
@@ -236,11 +237,20 @@ module rv_pipeline_core #(
             idex.memwrite  <= c_memwren;
         end
     end
-
-    assign load_use_stall = idex.valid && idex.memread && idex.rd != 0 &&
-            ifid_valid &&
-            ((d_rs1 != 0 && d_rs1 == idex.rd) ||
-             (d_rs2 != 0 && d_rs2 == idex.rd));
+    /*
+    Detect a load-use RAW hazard between EX and ID.
+    Stall if the instruction in ID needs a register
+    being loaded by the instruction currently in EX,
+    because the loaded data is not yet available
+    through our forwarding paths.
+    */
+    assign load_use_stall = idex.valid        && 
+                            idex.memread      && 
+                            idex.rd != 0      &&
+                            ifid_valid        &&
+                            ((d_rs1 != 0      &&      d_rs1 == idex.rd)   ||
+                             (d_rs2 != 0      &&      d_rs2 == idex.rd)
+                            );
 
     // ----- EX/MEM and MEM/WB pipeline state -----
     typedef struct packed {
@@ -268,7 +278,7 @@ module rv_pipeline_core #(
     logic ex_branch_taken;
     logic exmem_forward_eligible, memwb_forward_eligible;
 
-    assign exmem_forward_eligible = exmem.valid && exmem.regwrite && !exmem.memread && exmem.rd != 0;
+    assign exmem_forward_eligible = exmem.valid && exmem.regwrite && !exmem.memread && exmem.rd != 0;  //!exmem.memread prevents forwarding a load's memory address instead of its actual loaded data. We have to wait for MEMWB for the loaded data. And it helps the stall logic
     assign memwb_forward_eligible = memwb.valid && memwb.regwrite && memwb.rd != 0;
     always_comb begin
         case (exmem.wbsel)  //this wb_sel logic is doing what WRITEBACK would have done. We dont need this logic for memwb forwarding because the writeback stage already does it if for us.
@@ -387,10 +397,10 @@ module rv_pipeline_core #(
         .memory_data_i(memwb.load_data), 
         .wbsel_i(memwb.wbsel),
         .imm_i(memwb.imm), 
-        .writeback_data_o(wb_data)
+        .writeback_data_o(wb_data)                           //connected to register file to write to it. What value should we write?
     );
-    assign wb_rd = memwb.rd;
-    assign wb_regwrite = memwb.valid && memwb.regwrite;
+    assign wb_rd = memwb.rd;                                 //connected to register file to write to it. Which register should we write to?
+    assign wb_regwrite = memwb.valid && memwb.regwrite;      //connected to register file to write to it. Are we allowed to write?
 
     // ----- Counters: count valid commits/branches, not wrong-path bubbles -----
     always_ff @(posedge clk) begin
