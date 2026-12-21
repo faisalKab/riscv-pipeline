@@ -40,7 +40,7 @@ module rv_pipeline_core #(
     fetch fetch1 (
         .clk(clk), 
         .rst(reset),
-        .next_pc_i(redirect ? actual_next_pc : predicted_next_pc),  //WHERE WE USE REDIRECT !! really cool way  @@@@
+        .next_pc_i(redirect ? actual_next_pc : predicted_next_pc),  //WHERE WE USE REDIRECT !! really cool way  @@@@ predicted_next_pc is from BP, always gonna take it unless redirect is true from EX, then we take actual_next_pc from EX
         .pc_en_i(!load_use_stall || redirect),
         .jump_branch_i(1'b1),
         .pc_o(fetch_pc), 
@@ -63,7 +63,7 @@ module rv_pipeline_core #(
                 .update_taken(branch_update_taken),   //from EX - branch_update_taken = ex_branch_taken; - Was it actually taken?
                 .update_target(branch_update_target),  //from EX - branch_update_target = ex_result; - What is its calculated destination?
                 .predict_taken(btb_taken),
-                .predict_next_pc(btb_next_pc), 
+                .predict_next_pc(btb_next_pc),  // output of predicted next pc from BP... its below if wanna trace
                 .predict_target(btb_target),
                 .lookup_hit(btb_hit)
             );
@@ -97,8 +97,8 @@ module rv_pipeline_core #(
 
     always_comb begin
         predicted_next_pc = fetch_pc + 32'd4;    // my source for predicting WITHOUT Branch Predictor
-        if (PREDICTOR_MODE == 1 && btb_hit && btb_taken)
-            predicted_next_pc = btb_next_pc;
+        if (PREDICTOR_MODE == 1 && btb_hit && btb_taken)   // or, if table has entry and the counter is showing to take the branch. 
+            predicted_next_pc = btb_next_pc;  // this goes back to fetch in next_pc_i
         if (PREDICTOR_MODE == 2 && btb_hit && perc_hit && perc_taken)
             predicted_next_pc = btb_target;
     end
@@ -187,7 +187,7 @@ module rv_pipeline_core #(
         .rd_i(wb_rd), 
         .datawb_i(wb_data),
         .regwren_i(wb_regwrite),
-        .rs1data_o(rf_rs1), 
+        .rs1data_o(rf_rs1),    // these are values from the register
         .rs2data_o(rf_rs2)
     );
     // Writeback-to-Decode bypass avoids same-edge read/write ambiguity.
@@ -266,30 +266,32 @@ module rv_pipeline_core #(
     logic [31:0] fwd_rs1, fwd_rs2, alu_a, alu_b, ex_result;
     logic [31:0] exmem_forward_value;
     logic ex_branch_taken;
-    logic exmem_forward_eligible;
+    logic exmem_forward_eligible, memwb_forward_eligible;
 
-    assign exmem_forward_eligible = exmem.valid && exmem.regwrite &&
-                                   !exmem.memread && exmem.rd != 0;
+    assign exmem_forward_eligible = exmem.valid && exmem.regwrite && !exmem.memread && exmem.rd != 0;
+    assign memwb_forward_eligible = memwb.valid && memwb.regwrite && memwb.rd != 0;
     always_comb begin
-        case (exmem.wbsel)
+        case (exmem.wbsel)  //this wb_sel logic is doing what WRITEBACK would have done. We dont need this logic for memwb forwarding because the writeback stage already does it if for us.
             `WB_PC4: exmem_forward_value = exmem.pc + 32'd4;
             `WB_IMM: exmem_forward_value = exmem.imm;
             default: exmem_forward_value = exmem.alu_result;
         endcase
-        fwd_rs1 = idex.rs1val;
-        fwd_rs2 = idex.rs2val;
-        if (memwb.valid && memwb.regwrite && memwb.rd != 0) begin
-            if (memwb.rd == idex.rs1) fwd_rs1 = wb_data;
-            if (memwb.rd == idex.rs2) fwd_rs2 = wb_data;
-        end
-        // EX/MEM is the younger of the two available forwarding sources.
+        fwd_rs1 = idex.rs1val;   // default values for no-forwarding
+        fwd_rs2 = idex.rs2val;   // default values for no-forwarding
+        // EX/MEM forwarding......
         if (exmem_forward_eligible) begin
             if (exmem.rd == idex.rs1) fwd_rs1 = exmem_forward_value;
             if (exmem.rd == idex.rs2) fwd_rs2 = exmem_forward_value;
         end
+        // MEM/WB forwarding.....Forward the final writeback value from MEM/WB if an older valid instruction writes a register needed by the current instruction in EX.
+        if (memwb_forward_eligible) begin
+            if (memwb.rd == idex.rs1) fwd_rs1 = wb_data;
+            if (memwb.rd == idex.rs2) fwd_rs2 = wb_data;
+        end
     end
-    assign alu_a = idex.rs1sel ? idex.pc : fwd_rs1;
-    assign alu_b = idex.immsel ? idex.imm : fwd_rs2;
+    
+    assign alu_a = idex.rs1sel ? idex.pc : fwd_rs1;   //remember:  fwd_rs1 will have default values from idex if no forwarding. that logic is done above
+    assign alu_b = idex.immsel ? idex.imm : fwd_rs2;  //remember:  fwd_rs2 will have default values from idex if no forwarding. that logic is done above
     alu execute1 (
         .pc_i(idex.pc), 
         .rs1_i(alu_a), 
@@ -303,12 +305,13 @@ module rv_pipeline_core #(
         .brtaken_o(ex_branch_taken)
     );
 
+    // 307–310	Send branch information from EX to the predictor
     assign branch_update = idex.valid && idex.opcode == `B_TYPE;
     assign branch_update_pc = idex.pc;  //this value is in execute anyways and does not change, so we take this into our BP table. 
     assign branch_update_target = ex_result;
     assign branch_update_taken = ex_branch_taken;
     assign branch_update_history = idex.history;
-    assign actual_next_pc = ((idex.opcode == `B_TYPE && ex_branch_taken) || idex.pcsel) ? ex_result : idex.pc + 32'd4;  // this is where we select the actual next pc by seeing branch taken bit and if its a branch type.
+    assign actual_next_pc = ((idex.opcode == `B_TYPE && ex_branch_taken) || idex.pcsel) ? ex_result : idex.pc + 32'd4;  // take either the execution result or next pc relative to the current instruciton in EX. this is for the BP to correct.
     // idex.pcsel handles unconditional jumps.
     // For ordinary instructions, actual_next_pc is irrelevant.
     // Compare predicted and actual next PC only for branch/jump instructions !!!
@@ -317,8 +320,8 @@ module rv_pipeline_core #(
     // REDIRECT LOGIC!!!
     // Compare the original prediction carried from IF
     // with the actual next PC calculated in EX.
-    // Redirect only if a valid branch/jump was mispredicted.
-    assign redirect = idex.valid && ((idex.opcode == `B_TYPE) || idex.pcsel) && (actual_next_pc != idex.pred_next);  // very related to actual_next_pc (the 1 bit version) - thats why the first condition is redundant to actual_next_pc
+    // Redirect only if a valid branch/jump was mispredicted. as in -if predicted =/= branch_taken from EX
+    assign redirect = idex.valid && ((idex.opcode == `B_TYPE) || idex.pcsel) && (actual_next_pc != idex.pred_next);  // to correct fetch, flush Decode and Execute in the next cycle. idex_pred_pc was generated in Fetch via BP and propogated to EX.
     // Redirect corrects the Fetch PC and flushes
     //     younger instructions after a misprediction. 
     //     Older instructions continue through MEM and WB.
@@ -331,18 +334,18 @@ module rv_pipeline_core #(
     always_ff @(posedge clk) begin
         if (reset) exmem <= '0;
         else begin
-            exmem.valid <= idex.valid;
-            exmem.pc <= idex.pc;
-            exmem.insn <= idex.insn;
+            exmem.valid      <= idex.valid;
+            exmem.pc         <= idex.pc;
+            exmem.insn       <= idex.insn;
             exmem.alu_result <= ex_result;
             exmem.store_data <= fwd_rs2;
-            exmem.imm <= idex.imm;
-            exmem.rd <= idex.rd;
-            exmem.funct3 <= idex.funct3;
-            exmem.wbsel <= idex.wbsel;
-            exmem.regwrite <= idex.regwrite;
-            exmem.memread <= idex.memread;
-            exmem.memwrite <= idex.memwrite;
+            exmem.imm        <= idex.imm;
+            exmem.rd         <= idex.rd;
+            exmem.funct3     <= idex.funct3;
+            exmem.wbsel      <= idex.wbsel;
+            exmem.regwrite   <= idex.regwrite;
+            exmem.memread    <= idex.memread;
+            exmem.memwrite   <= idex.memwrite;
         end
     end
 
@@ -365,15 +368,15 @@ module rv_pipeline_core #(
     always_ff @(posedge clk) begin
         if (reset) memwb <= '0;
         else begin
-            memwb.valid <= exmem.valid;
-            memwb.pc <= exmem.pc;
-            memwb.insn <= exmem.insn;
+            memwb.valid      <= exmem.valid;
+            memwb.pc         <= exmem.pc;
+            memwb.insn       <= exmem.insn;
             memwb.alu_result <= exmem.alu_result;
-            memwb.load_data <= mem_load_data;
-            memwb.imm <= exmem.imm;
-            memwb.rd <= exmem.rd;
-            memwb.wbsel <= exmem.wbsel;
-            memwb.regwrite <= exmem.regwrite;
+            memwb.load_data  <= mem_load_data;
+            memwb.imm        <= exmem.imm;
+            memwb.rd         <= exmem.rd;
+            memwb.wbsel      <= exmem.wbsel;
+            memwb.regwrite   <= exmem.regwrite;
         end
     end
 
@@ -404,7 +407,7 @@ module rv_pipeline_core #(
             cycle_count_o <= cycle_count_o + 1;
             retire_valid_o <= memwb.valid;
             retire_pc_o <= memwb.pc;
-            if (memwb.valid) retired_count_o <= retired_count_o + 1;
+            if (memwb.valid) retired_count_o <= retired_count_o + 1;     // retired instruction count
             if (branch_update) begin
                 branch_count_o <= branch_count_o + 1;
                 if (redirect) mispredict_count_o <= mispredict_count_o + 1;

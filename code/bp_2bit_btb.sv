@@ -25,7 +25,7 @@ module bp_2bit_btb (
     wire [3:0] lookup_idx  = lookup_pc[5:2];  //index for the table entries - is part of the table visually. Use PC bits [5:2] to select one of 16 predictor entries.
     wire [3:0] update_idx  = update_pc[5:2];  //the "update" stuff is from execute for writing purpose. Do not confuse with lookup_pc which is from fetch!
     wire [25:0] update_tag = update_pc[31:6];
-    wire update_hit        = entry_valid[update_idx] && entry_tag[update_idx] == update_tag;
+    wire update_hit        = entry_valid[update_idx] && entry_tag[update_idx] == update_tag;  // Check whether the selected row already belongs to the branch currently resolving in EX.
 
     always_comb begin
         lookup_hit      = entry_valid[lookup_idx] && (entry_tag[lookup_idx] == lookup_pc[31:6]);  // Check whether the selected row is valid and belongs to the current Fetch PC.
@@ -44,21 +44,23 @@ module bp_2bit_btb (
             end
         end 
         else if (update_valid) begin  //update table entry logic here...
-            entry_valid[update_idx]  <= 1'b1;  //update this entry to valid because a write is going to happen. A new one or for an old entry. 
+            entry_valid[update_idx]  <= 1'b1;  //update this entry to valid because a write is going to happen. A new one or an update entry. 
             entry_tag[update_idx]    <= update_tag;  //then update the tag...
             entry_target[update_idx] <= update_target;  //update the target...
-            if (!update_hit) begin
-                // Allocate weak-not-taken (01), then apply this outcome.
-                entry_counter[update_idx] <= update_taken ? 2'b10 : 2'b00;  //this is for a B-type instruction that is not in the table. 
-            end 
-            else begin
-                case (entry_counter[update_idx])  // its like how i learned the 2 bit state machine ...
-                    2'b00: entry_counter[update_idx] <= update_taken ? 2'b01 : 2'b00;
-                    2'b01: entry_counter[update_idx] <= update_taken ? 2'b10 : 2'b00;
-                    2'b10: entry_counter[update_idx] <= update_taken ? 2'b11 : 2'b01;
-                    2'b11: entry_counter[update_idx] <= update_taken ? 2'b11 : 2'b10;
-                endcase
-            end
+            // { Logic Block for updating the two bit predictor...............
+                if (!update_hit) begin  // If no matching entry exists, allocate or replace the selected row and initialize its counter using the actual branch outcome.
+                    // Allocate weak-not-taken (01), then apply this outcome.
+                    entry_counter[update_idx] <= update_taken ? 2'b10 : 2'b00;  //this is for a B-type instruction that is not in the table. 
+                end 
+                else begin
+                    case (entry_counter[update_idx])  // if it is in the table.... its like how i learned the 2 bit state machine ...
+                        2'b00: entry_counter[update_idx] <= update_taken ? 2'b01 : 2'b00;
+                        2'b01: entry_counter[update_idx] <= update_taken ? 2'b10 : 2'b00;
+                        2'b10: entry_counter[update_idx] <= update_taken ? 2'b11 : 2'b01;
+                        2'b11: entry_counter[update_idx] <= update_taken ? 2'b11 : 2'b10;
+                    endcase
+                end
+            //................Logic Block for updating the two bit predictor}
         end
     end
 endmodule
