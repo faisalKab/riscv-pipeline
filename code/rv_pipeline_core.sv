@@ -278,15 +278,15 @@ module rv_pipeline_core #(
         endcase
         fwd_rs1 = idex.rs1val;   // default values for no-forwarding
         fwd_rs2 = idex.rs2val;   // default values for no-forwarding
-        // EX/MEM forwarding......
-        if (exmem_forward_eligible) begin
-            if (exmem.rd == idex.rs1) fwd_rs1 = exmem_forward_value;
-            if (exmem.rd == idex.rs2) fwd_rs2 = exmem_forward_value;
-        end
         // MEM/WB forwarding.....Forward the final writeback value from MEM/WB if an older valid instruction writes a register needed by the current instruction in EX.
         if (memwb_forward_eligible) begin
             if (memwb.rd == idex.rs1) fwd_rs1 = wb_data;
             if (memwb.rd == idex.rs2) fwd_rs2 = wb_data;
+        end
+        // EX/MEM forwarding...... (higher priority) this order is after MEM/WB because we need to overwrite above incase all three stages have RAW hazards. both rd is in MEM and EX, and EX is trying to those rd - we need the fresher one.
+        if (exmem_forward_eligible) begin
+            if (exmem.rd == idex.rs1) fwd_rs1 = exmem_forward_value;
+            if (exmem.rd == idex.rs2) fwd_rs2 = exmem_forward_value;
         end
     end
     
