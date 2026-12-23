@@ -3,21 +3,21 @@
 // Teaching prototype: 16 perceptrons, 8 bits of global outcome history,
 // 9 signed 8-bit weights per perceptron (bias + 8 history weights).
 // Prediction is combinational. Train on one resolved conditional branch at a time.
-// NOT yet integrated in rv_core or a speculative in-flight pipeline.
-// To pipeline: carry predict_history / prediction along with each branch to EX,
-// train once for a valid resolved branch, and add target prediction + recovery.
+// Integrated in rv_pipeline_core: direction prediction in IF, training from EX.
+// Carry the prediction-time history to EX; the core handles BTB targets and redirect.
+// The GHR tracks resolved outcomes only (no speculative history updates).
 module bp_perceptron (
     input  logic clk,
     input  logic rst,
     input  logic [31:0] lookup_pc,
     input  logic update_valid,      //idex.valid && idex.opcode == `B_TYPE;
     input  logic [31:0] update_pc,
-    input  logic [7:0] update_history,  // ghr back from EX
+    input  logic [7:0] update_history,  // saved prediction-time GHR returned from EX
     input  logic update_taken,
     output logic predict_taken,
     output logic lookup_hit,
     output logic signed [31:0] predict_score,
-    output logic [7:0] predict_history  //ghr to travel to EX
+    output logic [7:0] predict_history  // current GHR snapshot to carry through IF/ID and ID/EX
 );
     localparam integer HISTORY = 8;
     localparam integer THRESHOLD = 29; // floor(1.93 * 8 + 14)
@@ -33,14 +33,14 @@ module bp_perceptron (
     logic update_predicted_taken;
     logic should_train;
 
-    assign predict_history = ghr;  //predict_history is only used to send to EX, and it comes back in here to train as update_history. 
+    assign predict_history = ghr;  // Export current GHR; its saved snapshot returns as update_history for training. 
 
-    //read....fetch is using this perceptron to see next instruction AND to send info to EX for redirect/update.
+    // 1. READ: predict direction for the current Fetch PC using current GHR and stored weights.
     always_comb begin
         lookup_hit = entry_valid[lookup_idx] && entry_tag[lookup_idx] == lookup_pc[31:6];
         predict_score = 32'sd0;
         if (lookup_hit) begin
-            predict_score = $signed(weights[lookup_idx][0]); //bias addition to predict_score...
+            predict_score = $signed(weights[lookup_idx][0]); // Start the weighted sum with the bias.
             for (int j = 0; j < HISTORY; j++) begin
                 if (ghr[j])
                     predict_score = predict_score + $signed(weights[lookup_idx][j+1]);
@@ -48,15 +48,15 @@ module bp_perceptron (
                     predict_score = predict_score - $signed(weights[lookup_idx][j+1]);
             end
         end
-        // Cold miss: conservative not taken; zero score is also not taken. A tag collision also produces a lookup miss.
-        predict_taken = lookup_hit && (predict_score > 0);  //basically like our default pc+4 prediction if score is 0 or below, or not entry. It continuously reflects the prediction for whatever PC is currently in Fetch.
+        // Lookup miss (invalid entry or mismatched tag) and zero score both predict not taken.
+        predict_taken = lookup_hit && (predict_score > 0);  // Combinational direction for current Fetch PC; core also needs a BTB hit for a taken target.
     end
 
-    //this is to update entry (not allocate, thats below)
+    // 2. TRAINING DECISION: recompute score using saved history and current weights; no table writes here.
     always_comb begin
         update_score = 32'sd0;
         if (update_hit) begin
-            update_score = $signed(weights[update_idx][0]);   //weight bias alaways first.
+            update_score = $signed(weights[update_idx][0]);   // Start with the bias of the resolving branch.
             for (int j = 0; j < HISTORY; j++) begin
                 if (update_history[j])
                     update_score = update_score + $signed(weights[update_idx][j+1]);
@@ -70,7 +70,7 @@ module bp_perceptron (
                        (update_score >= -THRESHOLD && update_score <= THRESHOLD);
     end
 
-    //helper function
+    // Helper: add/subtract and clamp each signed weight to [-127, 127].
     function automatic logic signed [7:0] sat_add(
         input logic signed [7:0] old_weight,
         input integer increment
@@ -82,7 +82,7 @@ module bp_perceptron (
         sat_add = result[7:0];
     endfunction
 
-    //these are for allocating entry when none is there
+    // 3. WRITE: reset, allocate or train entries, and shift GHR on valid branch resolution.
     always_ff @(posedge clk) begin
         if (rst) begin
             ghr <= '0;
@@ -95,12 +95,12 @@ module bp_perceptron (
         end else if (update_valid) begin
             entry_valid[update_idx] <= 1'b1;
             entry_tag[update_idx] <= update_pc[31:6];
-            if (should_train) begin   //bias training.
+            if (should_train) begin   // Train bias and all history weights only when enabled.
                 weights[update_idx][0] <= sat_add(
                     update_hit ? weights[update_idx][0] : 8'sd0,
                     update_taken ? 1 : -1
                 );
-                for (int j = 0; j < HISTORY; j++) begin   //rest of the weights training...
+                for (int j = 0; j < HISTORY; j++) begin   // Train each weight using its corresponding saved history bit.
                     weights[update_idx][j+1] <= sat_add(
                         update_hit ? weights[update_idx][j+1] : 8'sd0,
                         (update_taken == update_history[j]) ? 1 : -1
