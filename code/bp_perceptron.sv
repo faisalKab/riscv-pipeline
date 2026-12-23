@@ -12,7 +12,7 @@ module bp_perceptron (
     input  logic [31:0] lookup_pc,
     input  logic update_valid,      //idex.valid && idex.opcode == `B_TYPE;
     input  logic [31:0] update_pc,
-    input  logic [7:0] update_history,  // saved prediction-time GHR returned from EX
+    input  logic [7:0] update_history,  // saved GHR returned from EX
     input  logic update_taken,
     output logic predict_taken,
     output logic lookup_hit,
@@ -53,12 +53,13 @@ module bp_perceptron (
     end
 
     // 2. TRAINING DECISION: recompute score using saved history and current weights; no table writes here.
+    // calculating a score for the branch that is currently resolving in EX, using its saved history and the currently stored weights.
     always_comb begin
-        update_score = 32'sd0;
+        update_score = 32'sd0;  // this was never sent or received.
         if (update_hit) begin
             update_score = $signed(weights[update_idx][0]);   // Start with the bias of the resolving branch.
             for (int j = 0; j < HISTORY; j++) begin
-                if (update_history[j])
+                if (update_history[j])  // this is the most current GHR, the one sent back fro EX is not used. thats why we are calculating this score. the similar IF calulation used its own asscosciated GHR. but this time, global GHR and the old weights are used from EX to see if training is neccessary. 
                     update_score = update_score + $signed(weights[update_idx][j+1]);
                 else
                     update_score = update_score - $signed(weights[update_idx][j+1]);
@@ -67,19 +68,19 @@ module bp_perceptron (
         update_predicted_taken = update_hit && (update_score > 0);   
         should_train = !update_hit ||
                        (update_predicted_taken != update_taken) ||
-                       (update_score >= -THRESHOLD && update_score <= THRESHOLD);
+                       (update_score >= -THRESHOLD && update_score <= THRESHOLD);  //absolute value function for system verilog
     end
 
-    // Helper: add/subtract and clamp each signed weight to [-127, 127].
+    // Helper: add/subtract and clamp each signed weight to [-127, 127]. so we dont overflow and cant wrong reading. thats it. its an added and it checks as well.
     function automatic logic signed [7:0] sat_add(
         input logic signed [7:0] old_weight,
         input integer increment
     );
-        integer result;
+        integer result;    //result is an integer, which is 32 bits. It can represent 128 without overflowing. thats why we [7:0] to send it back
         result = $signed(old_weight) + increment;
         if (result > 127) result = 127;
         if (result < -127) result = -127;
-        sat_add = result[7:0];
+        sat_add = result[7:0];   //We perform the arithmetic using a wider variable, check the limits, and only then reduce it back to eight bits.
     endfunction
 
     // 3. WRITE: reset, allocate or train entries, and shift GHR on valid branch resolution.
@@ -94,15 +95,15 @@ module bp_perceptron (
             end
         end else if (update_valid) begin
             entry_valid[update_idx] <= 1'b1;
-            entry_tag[update_idx] <= update_pc[31:6];
+            entry_tag[update_idx] <= update_pc[31:6];    //if no update, it still replaces the same information - design decision.
             if (should_train) begin   // Train bias and all history weights only when enabled.
                 weights[update_idx][0] <= sat_add(
-                    update_hit ? weights[update_idx][0] : 8'sd0,
+                    update_hit ? weights[update_idx][0] : 8'sd0,  //if not entry, send bias weight of 0 to helper function with 1 or -1
                     update_taken ? 1 : -1
                 );
                 for (int j = 0; j < HISTORY; j++) begin   // Train each weight using its corresponding saved history bit.
                     weights[update_idx][j+1] <= sat_add(
-                        update_hit ? weights[update_idx][j+1] : 8'sd0,
+                        update_hit ? weights[update_idx][j+1] : 8'sd0,  //if not entry, send weights of 0 to helper function with 1 or -1
                         (update_taken == update_history[j]) ? 1 : -1
                     );
                 end
