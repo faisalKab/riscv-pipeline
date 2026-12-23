@@ -59,7 +59,7 @@ module bp_perceptron (
         if (update_hit) begin
             update_score = $signed(weights[update_idx][0]);   // Start with the bias of the resolving branch.
             for (int j = 0; j < HISTORY; j++) begin
-                if (update_history[j])  // this is the most current GHR, the one sent back fro EX is not used. thats why we are calculating this score. the similar IF calulation used its own asscosciated GHR. but this time, global GHR and the old weights are used from EX to see if training is neccessary. 
+                if (update_history[j])  // Use the saved prediction-time GHR returned from EX, NOT the current global GHR. Recompute with the currently stored weights. 
                     update_score = update_score + $signed(weights[update_idx][j+1]);
                 else
                     update_score = update_score - $signed(weights[update_idx][j+1]);
@@ -67,8 +67,8 @@ module bp_perceptron (
         end
         update_predicted_taken = update_hit && (update_score > 0);   
         should_train = !update_hit ||  //no_entry 
-                       (update_predicted_taken != update_taken) ||  //wrong_prediction (only if there is an entry)
-                       (update_score >= -THRESHOLD && update_score <= THRESHOLD);  //low confidence (only if there is an entry)- absolute value function for system verilog
+                       (update_predicted_taken != update_taken) ||  // wrong recomputed direction
+                       (update_score >= -THRESHOLD && update_score <= THRESHOLD);  // low confidence: absolute score <= THRESHOLD
     end
 
     // Helper: add/subtract and clamp each signed weight to [-127, 127]. so we dont overflow and cant wrong reading. thats it. its an added and it checks as well.
@@ -95,7 +95,7 @@ module bp_perceptron (
             end
         end else if (update_valid) begin
             entry_valid[update_idx] <= 1'b1;
-            entry_tag[update_idx] <= update_pc[31:6];    //if no update, it still replaces the same information - design decision.
+            entry_tag[update_idx] <= update_pc[31:6];    // On a valid resolution, rewrite the tag even on a hit (same tag).
             if (should_train) begin   // Train bias and all history weights only when enabled.
                 weights[update_idx][0] <= sat_add(
                     update_hit ? weights[update_idx][0] : 8'sd0,  //If update_hit = 0, we start from zero rather than using any previously stored weight.
