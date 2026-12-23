@@ -41,7 +41,7 @@ module rv_pipeline_core #(
         .clk(clk), 
         .rst(reset),
         .next_pc_i(redirect ? actual_next_pc : predicted_next_pc),  //WHERE WE USE REDIRECT !! really cool way  @@@@ predicted_next_pc is from BP, always gonna take it unless redirect is true from EX, then we take actual_next_pc from EX
-        .pc_en_i(!load_use_stall || redirect),  //if stall detected, fetch is also stalled.
+        .pc_en_i(!load_use_stall || redirect),  //if stall detected, fetch is also stalled. When the enable is zero, the PC register retains its previous value.
         .jump_branch_i(1'b1),
         .pc_o(fetch_pc), 
         .insn_o()
@@ -78,14 +78,14 @@ module rv_pipeline_core #(
             bp_perceptron perceptron (
                 .clk(clk), .rst(reset),
                 .lookup_pc(fetch_pc), 
-                .predict_taken(perc_taken),
-                .lookup_hit(perc_hit), 
-                .predict_score(perc_score),
-                .predict_history(fetch_history),
-                .update_valid(branch_update), 
+                .update_valid(branch_update),   //idex.valid && idex.opcode == `B_TYPE; 
                 .update_pc(branch_update_pc),
-                .update_history(branch_update_history),
-                .update_taken(branch_update_taken)
+                .update_history(branch_update_history),     //GHR input back from EX
+                .update_taken(branch_update_taken),
+                .predict_taken(perc_taken),        //output
+                .lookup_hit(perc_hit),             //output
+                .predict_score(perc_score),        //output
+                .predict_history(fetch_history),   //output
             );
         end else begin : no_perceptron
             assign perc_taken = 1'b0;
@@ -114,7 +114,7 @@ module rv_pipeline_core #(
         .rst(reset),
         .pc_i(fetch_pc), 
         .insn_i(fetched_insn),
-        .en_i(!load_use_stall),  //if stall detected, decode is also stalled
+        .en_i(!load_use_stall),  //if stall detected, decode is also stalled as the last case inside the module
         .flush_i(redirect),     //REDIRECT AGAIN !! cool way to flush @@@@@
         .valid_o(ifid_valid), 
         .pc_o(ifid_pc), 
@@ -124,9 +124,9 @@ module rv_pipeline_core #(
         if (reset || redirect) begin
             ifid_pred_next <= '0;
             ifid_history <= '0;
-        end else if (!load_use_stall) begin        //if not stall, the values stay the same for the next cycle?
-            ifid_pred_next <= predicted_next_pc;  //Fetch moves on to the next instruction, while Decode receives the previous instruction. // Save the predicted next PC alongside the instruction so we can verify this prediction later in EX.
-            ifid_history <= fetch_history;
+        end else if (!load_use_stall) begin        //stall makes ifid_pred_next latch onto the current value into the next cycle.
+            ifid_pred_next <= predicted_next_pc;   //Fetch moves on to the next instruction, while Decode receives the previous instruction. // Save the predicted next PC alongside the instruction so we can verify this prediction later in EX.
+            ifid_history <= fetch_history;         //GHR from Perceptron
         end
     end
 
@@ -210,15 +210,15 @@ module rv_pipeline_core #(
     idex_t idex;
 
     always_ff @(posedge clk) begin
-        if (reset || redirect || load_use_stall) begin    // REDIRECT AGAIN !! cool way to flush  @@@@
+        if (reset || redirect || load_use_stall) begin    // REDIRECT AGAIN !! cool way to flush  @@@@.... stall invalidates (bubble) because it needs to wait for LW to reach WB
             idex <= '0; // bubble; older EX/MEM and MEM/WB keep advancing  -- This clears the entire ID/EX structure, including its valid bit.
         end else begin
             idex.valid     <= ifid_valid;   //valid is key! its generated from IF/ID (if reset, flush, or stall)
             idex.pc        <= ifid_pc;
             idex.insn      <= ifid_insn;
             idex.pred_next <= ifid_pred_next;  //For our branch prediction, this signal is what carries over from IF/ID to ID/EX
-            idex.history   <= ifid_history;
-            idex.rs1val    <= d_rs1val;  //Without our bypass mechanism, suppose we simply connected: d_rs1val = rf_rs1;
+            idex.history   <= ifid_history;    //GHR from Perceptron
+            idex.rs1val    <= d_rs1val;        //Without our bypass mechanism, suppose we simply connected: d_rs1val = rf_rs1;
             idex.rs2val    <= d_rs2val;
             idex.imm       <= d_imm;
             idex.opcode    <= d_opcode;
@@ -243,8 +243,18 @@ module rv_pipeline_core #(
     being loaded by the instruction currently in EX,
     because the loaded data is not yet available
     through our forwarding paths.
+
+    Load-use stall:
+    1. Hold the Fetch PC.
+    2. Hold IF/ID and the saved prediction.
+    3. Insert a bubble into ID/EX.
+    4. Allow EX/MEM and MEM/WB to advance.
+
+    The load continues into MEM while the dependent
+    instruction waits in ID for one additional cycle.
+    MEM/WB forwarding then supplies the loaded value.
     */
-    assign load_use_stall = idex.valid        && 
+    assign load_use_stall = idex.valid        &&     //since stall makes valid false for the instruction in Decode, laod_stall will be false in the next cyle when that instruction reaches EX. The stall automatically removes itself.
                             idex.memread      && 
                             idex.rd != 0      &&
                             ifid_valid        &&
@@ -320,7 +330,7 @@ module rv_pipeline_core #(
     assign branch_update_pc = idex.pc;  //this value is in execute anyways and does not change, so we take this into our BP table. 
     assign branch_update_target = ex_result;
     assign branch_update_taken = ex_branch_taken;
-    assign branch_update_history = idex.history;
+    assign branch_update_history = idex.history;     //GHR from Perceptron
     assign actual_next_pc = ((idex.opcode == `B_TYPE && ex_branch_taken) || idex.pcsel) ? ex_result : idex.pc + 32'd4;  // take either the execution result or next pc relative to the current instruciton in EX. this is for the BP to correct.
     // idex.pcsel handles unconditional jumps.
     // For ordinary instructions, actual_next_pc is irrelevant.
