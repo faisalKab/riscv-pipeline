@@ -59,16 +59,27 @@ module bp_perceptron (
         if (update_hit) begin
             update_score = $signed(weights[update_idx][0]);   // Start with the bias of the resolving branch.
             for (int j = 0; j < HISTORY; j++) begin
+<<<<<<< HEAD
                 if (update_history[j])  // Use the saved prediction-time GHR returned from EX, NOT the current global GHR. Recompute with the currently stored weights. 
+=======
+                if (update_history[j])  // 
+>>>>>>> aa73648 (Final for Presentation)
                     update_score = update_score + $signed(weights[update_idx][j+1]);
                 else
                     update_score = update_score - $signed(weights[update_idx][j+1]);
             end
         end
+<<<<<<< HEAD
         update_predicted_taken = update_hit && (update_score > 0);   
         should_train = !update_hit ||  //no_entry 
                        (update_predicted_taken != update_taken) ||  // wrong recomputed direction
                        (update_score >= -THRESHOLD && update_score <= THRESHOLD);  // low confidence: absolute score <= THRESHOLD
+=======
+        update_predicted_taken = update_hit && (update_score > 0);    //update_predicted_taken & update_score is the only one used inside this module unlike the other update_x
+        should_train = !update_hit ||  //no_entry will always train regardless of update score or misprediction
+                       (update_predicted_taken != update_taken) ||  //wrong_prediction (only if there is an entry)
+                       (update_score >= -THRESHOLD && update_score <= THRESHOLD);  //low confidence (only if there is an entry)- absolute value function for system verilog
+>>>>>>> aa73648 (Final for Presentation)
     end
 
     // Helper: add/subtract and clamp each signed weight to [-127, 127]. so we dont overflow and cant wrong reading. thats it. its an added and it checks as well.
@@ -104,7 +115,7 @@ module bp_perceptron (
                 for (int j = 0; j < HISTORY; j++) begin   // Train each weight using its corresponding saved history bit.
                     weights[update_idx][j+1] <= sat_add(
                         update_hit ? weights[update_idx][j+1] : 8'sd0,  //if update_hit = 0, we start from zero rather than using any previously stored weight.
-                        (update_taken == update_history[j]) ? 1 : -1
+                        (update_taken == update_history[j]) ? 1 : -1    //add one or minus one - depends on if GHR from ex (update_history) matches update_taken
                     );
                 end
             end else if (!update_hit) begin  //(!should_train) [if update_hit is 0, should_train is alwsays 1. and if should_train is 1, this can never be reached]

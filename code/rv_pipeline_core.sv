@@ -279,7 +279,7 @@ module rv_pipeline_core #(
         logic [4:0] rd;
         logic [1:0] wbsel;
         logic regwrite;
-    } memwb_t;
+    } memwb_t; 
     memwb_t memwb;
 
     // ----- EX: forwarding + arithmetic + branch resolution -----
