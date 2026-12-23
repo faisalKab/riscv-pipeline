@@ -66,9 +66,9 @@ module bp_perceptron (
             end
         end
         update_predicted_taken = update_hit && (update_score > 0);   
-        should_train = !update_hit ||
-                       (update_predicted_taken != update_taken) ||
-                       (update_score >= -THRESHOLD && update_score <= THRESHOLD);  //absolute value function for system verilog
+        should_train = !update_hit ||  //no_entry 
+                       (update_predicted_taken != update_taken) ||  //wrong_prediction (only if there is an entry)
+                       (update_score >= -THRESHOLD && update_score <= THRESHOLD);  //low confidence (only if there is an entry)- absolute value function for system verilog
     end
 
     // Helper: add/subtract and clamp each signed weight to [-127, 127]. so we dont overflow and cant wrong reading. thats it. its an added and it checks as well.
@@ -98,16 +98,16 @@ module bp_perceptron (
             entry_tag[update_idx] <= update_pc[31:6];    //if no update, it still replaces the same information - design decision.
             if (should_train) begin   // Train bias and all history weights only when enabled.
                 weights[update_idx][0] <= sat_add(
-                    update_hit ? weights[update_idx][0] : 8'sd0,  //if not entry, send bias weight of 0 to helper function with 1 or -1
+                    update_hit ? weights[update_idx][0] : 8'sd0,  //If update_hit = 0, we start from zero rather than using any previously stored weight.
                     update_taken ? 1 : -1
                 );
                 for (int j = 0; j < HISTORY; j++) begin   // Train each weight using its corresponding saved history bit.
                     weights[update_idx][j+1] <= sat_add(
-                        update_hit ? weights[update_idx][j+1] : 8'sd0,  //if not entry, send weights of 0 to helper function with 1 or -1
+                        update_hit ? weights[update_idx][j+1] : 8'sd0,  //if update_hit = 0, we start from zero rather than using any previously stored weight.
                         (update_taken == update_history[j]) ? 1 : -1
                     );
                 end
-            end else if (!update_hit) begin
+            end else if (!update_hit) begin  //(!should_train) [if update_hit is 0, should_train is alwsays 1. and if should_train is 1, this can never be reached]
                 // Unreachable given should_train definition; clarity only.
                 for (int j = 0; j <= HISTORY; j++) weights[update_idx][j] <= 8'sd0; 
             end
